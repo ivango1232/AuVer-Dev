@@ -1,0 +1,67 @@
+{
+  "started_utc": "2026-12-19T21:40:34.670134+00:00",
+  "seed": 120026,
+  "sizes": [
+    1000,
+    10000,
+    100000
+  ],
+  "percentages": [
+    1,
+    10,
+    50
+  ],
+  "methods": [
+    "snapshot",
+    "delta",
+    "hybrid"
+  ],
+  "versions": 10,
+  "repeats": 3,
+  "hybrid_max_deltas": 4,
+  "warmup": "one full triplet at 1000 rows and 10%, excluded",
+  "workers": 3,
+  "batch_size": 200,
+  "restore_probe_percent": 1,
+  "python": "3.13.18",
+  "psycopg": "3.3.10",
+  "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.41",
+  "postgresql": {
+    "server_version": "18.7",
+    "shared_buffers": "128MB",
+    "work_mem": "4MB",
+    "synchronous_commit": "on",
+    "fsync": "on",
+    "jit": "on",
+    "max_parallel_workers_per_gather": "2",
+    "block_size": "8192",
+    "server_encoding": "UTF8"
+  },
+  "cpu": "13th Gen Intel(R) Core(TM) i5-13500H",
+  "cpus": 16,
+  "memory_kib": 7993208,
+  "migration_hashes": {
+    "0001_initial_schema.sql": "d03ed2ae1b2694d4adba5840b01257f7e73a1d71aea256649d6787b3047802b2",
+    "0002_dataset_editing.sql": "abf91d73c523fca6fe45ed302ace059fa1c31fa012eb4d0fe09f294e5d408ea9",
+    "0003_snapshot_versioning.sql": "43848b509381bb2c75e47c6de1788961572d96b00a85fbb313fe5e6f355ad1ca",
+    "0004_restore_snapshot.sql": "841de99a61f8cf8ec8870c5bb73a790798d504b5fb3c413e153a166c769461c5",
+    "0005_verify_snapshot.sql": "8b795ac9ef1c2534c8078869a662ac2e78e766debe489a8ae3d9dc91df759baa",
+    "0006_delta_versioning.sql": "ee727ccc35656725089804d4b04833810113bba2004bcda62ad0c6e76c5d1e47",
+    "0007_hybrid_versioning.sql": "dd02eb674571071b100711dd9717a2a91e3fd9e4708f2ca877c288eaf07f94bf"
+  },
+  "finished_utc": "2026-12-19T22:35:39.213701+00:00",
+  "host": {
+    "os": "Майкрософт Windows 11 Pro",
+    "cpu": "13th Gen Intel(R) Core(TM) i5-13500H",
+    "cores": 12,
+    "threads": 16,
+    "ram_bytes": 16891371520,
+    "docker_engine": "29.7.2",
+    "docker_compose": "5.5.0",
+    "docker_os": "Docker Desktop (containerized)",
+    "docker_ram_bytes": 8185044992,
+    "docker_cpus": 16,
+    "python_analysis": "3.10.11",
+    "matplotlib": "3.10.8"
+  }
+}

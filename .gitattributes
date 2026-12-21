@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+benchmarks/results/*.csv -text
+benchmarks/results/verification.txt -text

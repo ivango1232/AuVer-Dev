@@ -1,0 +1,268 @@
+Already applied migrations exit 0
+SKIP 0001_initial_schema.sql
+SKIP 0002_dataset_editing.sql
+SKIP 0003_snapshot_versioning.sql
+SKIP 0004_restore_snapshot.sql
+SKIP 0005_verify_snapshot.sql
+SKIP 0006_delta_versioning.sql
+SKIP 0007_hybrid_versioning.sql
+Schema is up to date
+test_delta_versioning.py exit 0
+SQL checks passed: 66
+PASS first Delta blocked by SQL and API, default Snapshot, one-cell change, no-op 409
+PASS mixed chain S-D-D-D-D-S-D, insert/delete, multi-cell edit + move, move only, empty, equal SHA-256
+PASS all 7 historical states: metadata, paging, four Diff combinations, CSV/JSON, UUIDs, positions, data, restore, verification
+PASS Delta immutability, cross-dataset FK, role restrictions, final audit failure rolls back all six tables
+PASS concurrent Delta requests: 201 + 409, one v8, one change, one audit event
+PASS isolated corruption detected, unsafe restore rolled back, newer Snapshot boundary unaffected
+PASS position gaps, UUID replacement with identical values, exact large number and nested JSONB
+PASS 120 consecutive deltas, broken parent numbering rejected, cannot extend invalid chain
+PASS isolated suite, test database removed
+test_editing.py exit 0
+SQL checks passed: 66
+PASS PATCH stable UUID, ordered columns, Unicode, zeros, special characters, server dates and cell audit
+PASS stale PATCH and DELETE rejected, unchanged PATCH preserves timestamps, revision and audit
+PASS forbidden metadata on all three endpoints, malformed input, missing token, wrong dataset, unknown columns
+PASS append, generated UUID, row timestamps, delete, order, counts, pagination and full audit contents
+PASS exact large integer and decimal, JSON boolean, array, object, null and numeric equality
+PASS two simultaneous saves: one success and one HTTP 409, concurrent appends use distinct positions
+PASS real auver_app login: 17 permission denials, direct SQL no-op and audit bypass prevention
+PASS PostgreSQL overrides forged creation, modification, occurrence and sealing times
+PASS forced audit errors roll back PATCH, POST, DELETE, timestamps and audit; no versions
+PASS isolated suite, test database removed
+test_final_audit.py exit 0
+SQL checks passed: 66
+PASS local host allowlist, response headers, no permissive CORS
+PASS foreign browser writes rejected for all modifying methods
+PASS duplicate form fields, protected metadata and excessive request size
+PASS same-origin creation, quoted and marked-up text roundtrip, metadata rejection
+PASS application role cannot rewrite or remove history or audit records
+PASS isolated suite, test database removed
+test_hybrid_versioning.py exit 0
+PASS six invalid configurations rejected at backend startup, limits 1 and 1000 accepted
+SQL checks passed: 66
+PASS default policy S-D-D-D-D-S-D, inserts, deletes, edits, exact physical counts, audit and 409 at every depth
+PASS all 7 Hybrid states, history, CSV/JSON, UUIDs, positions, data, read-only verification and actual restore
+PASS immutable metadata and content, API inputs, transaction rollback at final audit write
+PASS manual Delta counts toward limit and may exceed it, manual Snapshot resets, nine method pairs, equal SHA-256
+PASS policy selected after waiting for manual Delta, concurrent Hybrid requests 201/409, one version
+PASS isolated suite, test database removed
+SQL checks passed: 66
+PASS HYBRID_MAX_DELTAS=2 produces S-D-D-S-D
+PASS isolated suite, test database removed
+test_import.py exit 0
+SQL checks passed: 66
+PASS empty list
+PASS CSV BOM, semicolon, Cyrillic, metadata, fallback name, order
+PASS pagination, stable UUIDs and leading zeros 25
+PASS pagination, stable UUIDs and leading zeros 50
+PASS pagination, stable UUIDs and leading zeros 100
+PASS comma, custom name, JSON types/null, audit, no versions
+PASS 16 invalid uploads, invalid pagination, UUID and missing dataset
+PASS forced audit failure rolls back dataset and rows
+PASS PostgreSQL outage returns 503 for list, health and import
+PASS isolated suite, test database removed
+test_migrations.py exit 0
+Migration/transaction checks passed: 10
+Temporary test database removed; application data was not used
+test_snapshot.py exit 0
+SQL checks passed: 66
+PASS message and forbidden inputs, unknown dataset, no partial records
+PASS v1, UUID, description, server dates, unchanged working metadata, one complete audit event; duplicate rejected
+PASS immutable versions and rows: 14 trigger rejections, 18 role denials, scoped EXECUTE and safe owner/path
+PASS independent numbering, full 53-row copy, UUIDs, positions, UTF-8, quotes, leading zeros, paging and dataset ownership
+PASS v1 -> v2 -> v3 parents, content A/B/A, list order and unchanged old snapshot after edit/delete/append
+PASS forced audit failure and corrupted copy roll back all writes; next v4 preserves gaps in positions
+PASS empty v1 and duplicate rejection
+PASS independent SHA-256 reference, exact large decimal, nested JSON, 12 distinct values, scale normalization, row and column order
+PASS concurrent creation 201/409, snapshot waits for edit, HTTP edit waits for snapshot; consistent states both ways
+PASS all snapshots sealed
+PASS isolated suite, test database removed
+test_version_comparison.py exit 0
+SQL checks passed: 66
+PASS identical snapshots A/B/A, self, empty/empty, empty/full and full/empty
+PASS nonadjacent mixed diff, stable UUIDs despite duplicate content, single cell and reverse
+PASS column order, null/empty, number/string, boolean, nested array/object, JSONB key order and precision
+PASS position-only and combined moves counted once per UUID
+PASS six filters x four pages, stable order, complete statistics, both row-count identities
+PASS missing/foreign versions and dataset, invalid requests, 405 writes, six tables identical including audit
+PASS isolated suite, test database removed
+test_version_history.py exit 0
+SQL checks passed: 66
+PASS empty history, real dataset name, zero total and legacy empty list
+PASS v1 through v12, count and latest refreshed after each commit; legacy array compatible
+PASS ordering v12..v1, pages 5/5/2/0, total 12 on all pages, latest only on page one
+PASS UUIDs, actual parent links, PostgreSQL timestamps, messages, method, counts and SHA-256
+PASS history available without SELECT on working and snapshot rows in isolated database
+PASS first and latest snapshots differ from working state, no mutation endpoints
+PASS dataset isolation, 404 missing or foreign resources, 422 invalid paging and view
+PASS all six tables identical after browsing including audit, timestamps, links, SHA-256 and data
+PASS isolated suite, test database removed
+test_version_integrity.py exit 0
+SQL checks passed: 66
+PASS restricted verifier, raw digest remains private
+PASS repeated verification without writes, real restore with position gaps, nested values and empty snapshot
+PASS missing/foreign IDs, invalid parameters and body, forbidden POST, broken chain unavailable
+PASS isolated mismatch: cell, SHA-256 match=False, rows=2/2
+PASS isolated mismatch: insert, SHA-256 match=False, rows=3/2
+PASS isolated mismatch: delete, SHA-256 match=False, rows=1/2
+PASS isolated mismatch: order, SHA-256 match=False, rows=2/2
+PASS isolated mismatch: stored SHA-256, SHA-256 match=False, rows=2/2
+PASS isolated mismatch: count only, SHA-256 match=True, rows=2/3
+REPRO  Isolated restore | UUIDs, positions, column order, cell values and counts
+REPRO  v1 | 1000 rows | restored | PASS
+REPRO  Stored   SHA-256 6ab392df5a1c7ab273f92da51d05e4c736cb93512a8dbc0f8added36b612e342
+REPRO  Restored SHA-256 6ab392df5a1c7ab273f92da51d05e4c736cb93512a8dbc0f8added36b612e342
+REPRO  v2 | 1000 rows | restored | PASS
+REPRO  Stored   SHA-256 77f22a1704b3ce8cb92334127256dbe62ac24313154c51b774518bfeddcba4ef
+REPRO  Restored SHA-256 77f22a1704b3ce8cb92334127256dbe62ac24313154c51b774518bfeddcba4ef
+REPRO  v3 | 1000 rows | restored | PASS
+REPRO  Stored   SHA-256 f5dd51f32b53e61f1026385234955898062c10eb9516da1cd3718d4b2c1f8aa6
+REPRO  Restored SHA-256 f5dd51f32b53e61f1026385234955898062c10eb9516da1cd3718d4b2c1f8aa6
+REPRO  v4 | 1000 rows | restored | PASS
+REPRO  Stored   SHA-256 8b870ba75e7341faa02b13e0d0534c0b5cce090bc082d2a9c1f65765830c96cb
+REPRO  Restored SHA-256 8b870ba75e7341faa02b13e0d0534c0b5cce090bc082d2a9c1f65765830c96cb
+REPRO  v5 | 1000 rows | restored | PASS
+REPRO  Stored   SHA-256 ec41d2da5d7d5efff933406df982ad5ab464ccb273d8131ff05ad21c1f81def0
+REPRO  Restored SHA-256 ec41d2da5d7d5efff933406df982ad5ab464ccb273d8131ff05ad21c1f81def0
+REPRO  v6 | 1000 rows | restored | PASS
+REPRO  Stored   SHA-256 bb7dcbe8ad6c75fddaf563a9498380b9366cdca3ab87aae599e0c9f606060de1
+REPRO  Restored SHA-256 bb7dcbe8ad6c75fddaf563a9498380b9366cdca3ab87aae599e0c9f606060de1
+REPRO  v7 | 1000 rows | restored | PASS
+REPRO  Stored   SHA-256 74b7cca1a94a0b6c5b788e301704b0936b2c4dfb0c841825a549656a0e49edc8
+REPRO  Restored SHA-256 74b7cca1a94a0b6c5b788e301704b0936b2c4dfb0c841825a549656a0e49edc8
+REPRO  PASS: 7 versions reproduced. Source database read-only.
+PASS isolated PostgreSQL outage returns 503
+PASS isolated suite, test database removed
+test_version_restore_export.py exit 0
+SQL checks passed: 66
+PASS restore EXECUTE scoped, no direct UUID, position or audit writes
+PASS first, intermediate, reordered, empty and latest snapshots; UUID, positions with gaps, columns, data and SHA-256
+PASS PostgreSQL updated_at and version_restored audit; no-op preserves all five tables; no new version
+PASS forced final audit failure rolls back deletes, updates, inserts, timestamps and audit
+PASS stale edit waits then 409; stale restore waits then 409; simultaneous restores serialized
+PASS historical CSV/JSON, Unicode filename and content, headers, quotes, delimiters, newlines and leading zeros
+PASS empty exports, numeric precision, nested JSON, bool, null, empty string, column order, no internal fields, read-only
+PASS foreign, absent and invalid IDs, unsupported format, service dates and invalid revision rejected
+PASS restored exact JSON and explicit subsequent Snapshot v5 with original v4 parent
+PASS same values with a different UUID still restore the historical identity
+PASS isolated suite, test database removed
+test_delta_restart.ps1 exit 0
+Before restart: 3dc10ff8-039f-4d95-a854-30c7080a49f1|verified|908572abfa13b0678dea7c9cc4af6fb88496738f9e3ea4f19d4a01180e11f65d|1000|1|1000|1000
+After restart:  3dc10ff8-039f-4d95-a854-30c7080a49f1|verified|908572abfa13b0678dea7c9cc4af6fb88496738f9e3ea4f19d4a01180e11f65d|1000|1|1000|1000
+PASS Delta ID, SHA-256, 1 change and 1000 rows preserved after Compose restart
+test_hybrid_restart.ps1 exit 0
+v7 cc17ffe2-26b5-4027-aa9f-dece908901de delta depth=1 records=1 rows=1000 74b7cca1a94a0b6c5b788e301704b0936b2c4dfb0c841825a549656a0e49edc8
+v6 c89d451b-463b-4919-a194-1cb2ba8b67b0 snapshot depth=0 records=1000 rows=1000 bb7dcbe8ad6c75fddaf563a9498380b9366cdca3ab87aae599e0c9f606060de1
+v5 66d60a30-91f1-45b4-9667-8d8f98b60426 delta depth=4 records=1 rows=1000 ec41d2da5d7d5efff933406df982ad5ab464ccb273d8131ff05ad21c1f81def0
+v4 028eb74f-2482-4026-9250-0115892aa241 delta depth=3 records=1 rows=1000 8b870ba75e7341faa02b13e0d0534c0b5cce090bc082d2a9c1f65765830c96cb
+v3 c4dd18d0-9db7-4cc2-9a9c-f1c9cb1ca1d7 delta depth=2 records=1 rows=1000 f5dd51f32b53e61f1026385234955898062c10eb9516da1cd3718d4b2c1f8aa6
+v2 c38a6f44-7859-444b-bdd8-be8614df5186 delta depth=1 records=1 rows=1000 77f22a1704b3ce8cb92334127256dbe62ac24313154c51b774518bfeddcba4ef
+v1 76208673-b582-4487-ba93-7087c0acf082 snapshot depth=0 records=1000 rows=1000 6ab392df5a1c7ab273f92da51d05e4c736cb93512a8dbc0f8added36b612e342
+PASS all seven Hybrid versions before and after Compose restart
+
+Frontend, node --test
+
+
+> auver-frontend@0.11.0 test
+> node --test tests/*.test.mjs
+
+✔ history pagination and bounds (3.072666ms)
+✔ empty history and missing page (11.211548ms)
+✔ history escapes text, shows hybrid storage, checksum and return page (23.479467ms)
+✔ delta counters include moved rows when present (1.180367ms)
+✔ first version requires a snapshot or hybrid, later delta is enabled (2.903539ms)
+✔ restore confirmation warns about unsaved edits (1.328495ms)
+✔ disabled storage does not break restore or page rendering (0.759126ms)
+✔ integrity rejects inconsistent success and wrong version (0.366458ms)
+✔ integrity distinguishes mismatch and unavailable (0.264347ms)
+✔ loading and retry state escape error text (0.993251ms)
+✔ API handles network errors, oversized uploads and non-JSON responses (5.487586ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 776.434156
+
+Static checks and dependencies
+
+All checks passed!
+No broken requirements found.
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+
+Existing database, migrations
+
+SKIP 0001_initial_schema.sql
+SKIP 0002_dataset_editing.sql
+SKIP 0003_snapshot_versioning.sql
+SKIP 0004_restore_snapshot.sql
+SKIP 0005_verify_snapshot.sql
+SKIP 0006_delta_versioning.sql
+SKIP 0007_hybrid_versioning.sql
+Migrations complete: 0 applied, 7 skipped
+
+PostgreSQL catalog, read only
+
+BEGIN
+18.7|auver
+audit_log|1|2|0|2|0
+dataset_rows|1|1|1|3|0
+datasets|1|0|0|3|0
+schema_migrations|1|0|1|2|0
+version_deltas|1|1|1|3|0
+version_rows|1|1|1|2|0
+versions|1|2|3|9|0
+indexes, invalid|18|0
+user triggers, disabled|21|0
+unsealed, invalid parent, wrong physical rows|0|0|0
+delta_demo|snapshot/0, delta/1
+employees|snapshot/0, snapshot/0, snapshot/0, snapshot/0, snapshot/0
+hybrid_demo|snapshot/0, delta/1, delta/2, delta/3, delta/4, snapshot/0, delta/1
+forbidden writes|0
+ROLLBACK
+
+HTTP, demo integrity and Compose
+
+http://127.0.0.1:5173/ HTTP 200
+http://127.0.0.1:5173/datasets HTTP 200
+http://127.0.0.1:8001/docs HTTP 200
+http://127.0.0.1:8001/api/health HTTP 200
+{"status":"ok","service":"AuVer API","database":{"status":"connected"}}
+http://127.0.0.1:8001/openapi.json HTTP 200
+PASS hybrid_demo 1000 working rows 7 versions verified
+PASS delta_demo 1000 working rows 2 versions verified
+PASS employees 32 working rows 5 versions verified
+PASS products 32 working rows 0 versions verified
+PASS sales 32 working rows 0 versions verified
+Experimental and test DBs remaining = 0
+Disabled public triggers = 0
+auver_postgres_data /var/lib/postgresql
+backend healthy 127.0.0.1:8001->8000/tcp
+db healthy 5432/tcp
+frontend healthy 127.0.0.1:5173->8080/tcp
+
+Before audit, SHA-256 over sorted JSONB rows (LF delimited)
+
+datasets 5 1f2704ec7ab4e35314f08708810674cef38984f362d54439830b831a200652af
+dataset_rows 2096 f346f15ad5c7919bda707568b0e985cedde27fb81dbf55842ce1de9cbfaa604c
+versions 14 4fe9b122f120f97b5b831d09262a723ca31f08c25ef60557eeac55a028b3e5fc
+version_rows 3162 36d17b33550ef94a712d1347148b856aeebfc71c02d8a59c1ad59d21b535dc22
+version_deltas 6 635ecf3180d3963a67ea7aeb11703bbbe3e2385520af431933b13b0b2acdcc36
+audit_log 33 dbc18ba4f3279584633c6427ab288e61b405708b21714cf9d9a18ee8294a7c0b
+schema_migrations 7 0cd2cbcc9e3d3dce767daf7852e08f74596f59ae87a731ea951368393edcd1ee
+[('delta_demo', 2), ('employees', 5), ('hybrid_demo', 7), ('products', 0), ('sales', 0)]
+
+After regression, browser tests and restarts
+
+datasets 5 1f2704ec7ab4e35314f08708810674cef38984f362d54439830b831a200652af
+dataset_rows 2096 f346f15ad5c7919bda707568b0e985cedde27fb81dbf55842ce1de9cbfaa604c
+versions 14 4fe9b122f120f97b5b831d09262a723ca31f08c25ef60557eeac55a028b3e5fc
+version_rows 3162 36d17b33550ef94a712d1347148b856aeebfc71c02d8a59c1ad59d21b535dc22
+version_deltas 6 635ecf3180d3963a67ea7aeb11703bbbe3e2385520af431933b13b0b2acdcc36
+audit_log 33 dbc18ba4f3279584633c6427ab288e61b405708b21714cf9d9a18ee8294a7c0b
+schema_migrations 7 0cd2cbcc9e3d3dce767daf7852e08f74596f59ae87a731ea951368393edcd1ee
+[('delta_demo', 2), ('employees', 5), ('hybrid_demo', 7), ('products', 0), ('sales', 0)]

@@ -1,0 +1,58 @@
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+
+# Frontend
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+npm-debug.log*
+
+# Local data and intermediate benchmark files
+datasets/*
+!datasets/README.md
+!datasets/employees.csv
+!datasets/products.csv
+!datasets/sales.json
+!datasets/invalid/
+datasets/invalid/*
+!datasets/invalid/duplicate.csv
+!datasets/invalid/width.csv
+!datasets/invalid/keys.json
+!datasets/invalid/broken.json
+benchmarks/.work-*/
+benchmarks/results/parts/
+database/backups/
+
+# Editors and OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+*.swp
+*.bak
+*~
+.cache/
+*.dump
+*.sql.gz
+*.backup
+pgdata/
+postgres_data/

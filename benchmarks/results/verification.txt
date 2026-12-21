@@ -1,0 +1,88 @@
+PASS 2026-12-19T21:40:34.670134+00:00 to 2026-12-19T22:35:39.213701+00:00
+PASS 27 cases, 81 independent histories, 810 versions
+PASS 29970000 rows checked on both replay and restore
+PASS counts, order, column order, UUIDs, positions, values, SHA-256 and physical records
+PASS identical row IDs and expected states across methods and repeats
+PASS warm-up excluded, insert + delete + update and both restores for each method
+PASS all measured histories used their own empty migrated database
+PASS n=  1000 changes= 1% Delta    trial=1 v1-v10 records=1090 bytes=671744 depth=9
+PASS n=  1000 changes= 1% Delta    trial=2 v1-v10 records=1090 bytes=671744 depth=9
+PASS n=  1000 changes= 1% Delta    trial=3 v1-v10 records=1090 bytes=671744 depth=9
+PASS n=  1000 changes= 1% Hybrid   trial=1 v1-v10 records=2080 bytes=1097728 depth=4
+PASS n=  1000 changes= 1% Hybrid   trial=2 v1-v10 records=2080 bytes=1073152 depth=4
+PASS n=  1000 changes= 1% Hybrid   trial=3 v1-v10 records=2080 bytes=1097728 depth=4
+PASS n=  1000 changes= 1% Snapshot trial=1 v1-v10 records=10000 bytes=4341760 depth=0
+PASS n=  1000 changes= 1% Snapshot trial=2 v1-v10 records=10000 bytes=4358144 depth=0
+PASS n=  1000 changes= 1% Snapshot trial=3 v1-v10 records=10000 bytes=4431872 depth=0
+PASS n=  1000 changes=10% Delta    trial=1 v1-v10 records=1900 bytes=966656 depth=9
+PASS n=  1000 changes=10% Delta    trial=2 v1-v10 records=1900 bytes=983040 depth=9
+PASS n=  1000 changes=10% Delta    trial=3 v1-v10 records=1900 bytes=966656 depth=9
+PASS n=  1000 changes=10% Hybrid   trial=1 v1-v10 records=2800 bytes=1368064 depth=4
+PASS n=  1000 changes=10% Hybrid   trial=2 v1-v10 records=2800 bytes=1351680 depth=4
+PASS n=  1000 changes=10% Hybrid   trial=3 v1-v10 records=2800 bytes=1351680 depth=4
+PASS n=  1000 changes=10% Snapshot trial=1 v1-v10 records=10000 bytes=4366336 depth=0
+PASS n=  1000 changes=10% Snapshot trial=2 v1-v10 records=10000 bytes=4407296 depth=0
+PASS n=  1000 changes=10% Snapshot trial=3 v1-v10 records=10000 bytes=4440064 depth=0
+PASS n=  1000 changes=50% Delta    trial=1 v1-v10 records=5500 bytes=2301952 depth=9
+PASS n=  1000 changes=50% Delta    trial=2 v1-v10 records=5500 bytes=2301952 depth=9
+PASS n=  1000 changes=50% Delta    trial=3 v1-v10 records=5500 bytes=2285568 depth=9
+PASS n=  1000 changes=50% Hybrid   trial=1 v1-v10 records=6000 bytes=2523136 depth=4
+PASS n=  1000 changes=50% Hybrid   trial=2 v1-v10 records=6000 bytes=2531328 depth=4
+PASS n=  1000 changes=50% Hybrid   trial=3 v1-v10 records=6000 bytes=2547712 depth=4
+PASS n=  1000 changes=50% Snapshot trial=1 v1-v10 records=10000 bytes=4390912 depth=0
+PASS n=  1000 changes=50% Snapshot trial=2 v1-v10 records=10000 bytes=4366336 depth=0
+PASS n=  1000 changes=50% Snapshot trial=3 v1-v10 records=10000 bytes=4341760 depth=0
+PASS n= 10000 changes= 1% Delta    trial=1 v1-v10 records=10900 bytes=4505600 depth=9
+PASS n= 10000 changes= 1% Delta    trial=2 v1-v10 records=10900 bytes=4505600 depth=9
+PASS n= 10000 changes= 1% Delta    trial=3 v1-v10 records=10900 bytes=4505600 depth=9
+PASS n= 10000 changes= 1% Hybrid   trial=1 v1-v10 records=20800 bytes=8675328 depth=4
+PASS n= 10000 changes= 1% Hybrid   trial=2 v1-v10 records=20800 bytes=8429568 depth=4
+PASS n= 10000 changes= 1% Hybrid   trial=3 v1-v10 records=20800 bytes=8421376 depth=4
+PASS n= 10000 changes= 1% Snapshot trial=1 v1-v10 records=100000 bytes=41476096 depth=0
+PASS n= 10000 changes= 1% Snapshot trial=2 v1-v10 records=100000 bytes=42000384 depth=0
+PASS n= 10000 changes= 1% Snapshot trial=3 v1-v10 records=100000 bytes=41500672 depth=0
+PASS n= 10000 changes=10% Delta    trial=1 v1-v10 records=19000 bytes=7446528 depth=9
+PASS n= 10000 changes=10% Delta    trial=2 v1-v10 records=19000 bytes=7479296 depth=9
+PASS n= 10000 changes=10% Delta    trial=3 v1-v10 records=19000 bytes=7479296 depth=9
+PASS n= 10000 changes=10% Hybrid   trial=1 v1-v10 records=28000 bytes=11075584 depth=4
+PASS n= 10000 changes=10% Hybrid   trial=2 v1-v10 records=28000 bytes=11091968 depth=4
+PASS n= 10000 changes=10% Hybrid   trial=3 v1-v10 records=28000 bytes=11313152 depth=4
+PASS n= 10000 changes=10% Snapshot trial=1 v1-v10 records=100000 bytes=41590784 depth=0
+PASS n= 10000 changes=10% Snapshot trial=2 v1-v10 records=100000 bytes=41099264 depth=0
+PASS n= 10000 changes=10% Snapshot trial=3 v1-v10 records=100000 bytes=41402368 depth=0
+PASS n= 10000 changes=50% Delta    trial=1 v1-v10 records=55000 bytes=20496384 depth=9
+PASS n= 10000 changes=50% Delta    trial=2 v1-v10 records=55000 bytes=20512768 depth=9
+PASS n= 10000 changes=50% Delta    trial=3 v1-v10 records=55000 bytes=20504576 depth=9
+PASS n= 10000 changes=50% Hybrid   trial=1 v1-v10 records=60000 bytes=22872064 depth=4
+PASS n= 10000 changes=50% Hybrid   trial=2 v1-v10 records=60000 bytes=22970368 depth=4
+PASS n= 10000 changes=50% Hybrid   trial=3 v1-v10 records=60000 bytes=22609920 depth=4
+PASS n= 10000 changes=50% Snapshot trial=1 v1-v10 records=100000 bytes=41246720 depth=0
+PASS n= 10000 changes=50% Snapshot trial=2 v1-v10 records=100000 bytes=41558016 depth=0
+PASS n= 10000 changes=50% Snapshot trial=3 v1-v10 records=100000 bytes=41623552 depth=0
+PASS n=100000 changes= 1% Delta    trial=1 v1-v10 records=109000 bytes=43114496 depth=9
+PASS n=100000 changes= 1% Delta    trial=2 v1-v10 records=109000 bytes=43147264 depth=9
+PASS n=100000 changes= 1% Delta    trial=3 v1-v10 records=109000 bytes=43114496 depth=9
+PASS n=100000 changes= 1% Hybrid   trial=1 v1-v10 records=208000 bytes=82345984 depth=4
+PASS n=100000 changes= 1% Hybrid   trial=2 v1-v10 records=208000 bytes=85762048 depth=4
+PASS n=100000 changes= 1% Hybrid   trial=3 v1-v10 records=208000 bytes=82345984 depth=4
+PASS n=100000 changes= 1% Snapshot trial=1 v1-v10 records=1000000 bytes=419438592 depth=0
+PASS n=100000 changes= 1% Snapshot trial=2 v1-v10 records=1000000 bytes=422617088 depth=0
+PASS n=100000 changes= 1% Snapshot trial=3 v1-v10 records=1000000 bytes=419848192 depth=0
+PASS n=100000 changes=10% Delta    trial=1 v1-v10 records=190000 bytes=72712192 depth=9
+PASS n=100000 changes=10% Delta    trial=2 v1-v10 records=190000 bytes=72556544 depth=9
+PASS n=100000 changes=10% Delta    trial=3 v1-v10 records=190000 bytes=72654848 depth=9
+PASS n=100000 changes=10% Hybrid   trial=1 v1-v10 records=280000 bytes=108339200 depth=4
+PASS n=100000 changes=10% Hybrid   trial=2 v1-v10 records=280000 bytes=111812608 depth=4
+PASS n=100000 changes=10% Hybrid   trial=3 v1-v10 records=280000 bytes=108519424 depth=4
+PASS n=100000 changes=10% Snapshot trial=1 v1-v10 records=1000000 bytes=419512320 depth=0
+PASS n=100000 changes=10% Snapshot trial=2 v1-v10 records=1000000 bytes=425803776 depth=0
+PASS n=100000 changes=10% Snapshot trial=3 v1-v10 records=1000000 bytes=422658048 depth=0
+PASS n=100000 changes=50% Delta    trial=1 v1-v10 records=550000 bytes=202498048 depth=9
+PASS n=100000 changes=50% Delta    trial=2 v1-v10 records=550000 bytes=203210752 depth=9
+PASS n=100000 changes=50% Delta    trial=3 v1-v10 records=550000 bytes=202522624 depth=9
+PASS n=100000 changes=50% Hybrid   trial=1 v1-v10 records=600000 bytes=227950592 depth=4
+PASS n=100000 changes=50% Hybrid   trial=2 v1-v10 records=600000 bytes=224403456 depth=4
+PASS n=100000 changes=50% Hybrid   trial=3 v1-v10 records=600000 bytes=224485376 depth=4
+PASS n=100000 changes=50% Snapshot trial=1 v1-v10 records=1000000 bytes=426098688 depth=0
+PASS n=100000 changes=50% Snapshot trial=2 v1-v10 records=1000000 bytes=419586048 depth=0
+PASS n=100000 changes=50% Snapshot trial=3 v1-v10 records=1000000 bytes=422658048 depth=0

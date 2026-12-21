@@ -1,0 +1,74 @@
+@import "tailwindcss";
+
+@theme {
+  --color-accent: #57d8c3;
+  --color-muted: #8d99a7;
+}
+
+:root { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #e6edf3; background: #0d1117; font-synthesis: none; text-rendering: optimizeLegibility; color-scheme: dark; }
+body { margin: 0; min-width: 320px; }
+a, button { -webkit-tap-highlight-color: transparent; }
+a { text-decoration: none; }
+button { font: inherit; }
+button, a { outline-offset: 5px; }
+:focus-visible { outline: 2px solid #57d8c3; }
+.page-width { width: min(1120px, calc(100% - 64px)); margin-inline: auto; }
+.site-header { padding: 21px 0; background: #10161e; border-bottom: 1px solid #252e39; }
+.brand { color: #e6edf3; font-size: 21px; font-weight: 650; letter-spacing: -.5px; }
+.brand-caption { margin-left: 9px; padding-left: 20px; border-left: 1px solid #303a45; color: #8d99a7; font-size: 13px; font-weight: 400; letter-spacing: 0; }
+.local-badge { display: flex; align-items: center; gap: 8px; color: #9da9b6; font-size: 12px; white-space: nowrap; }
+.local-dot { width: 6px; height: 6px; border: 1px solid #8d99a7; border-radius: 50%; }
+.nav-bar { border-bottom: 1px solid #252e39; }
+.nav-active { position: relative; padding: 18px 5px; font-size: 14px; font-weight: 550; }
+.nav-active::after { position: absolute; content: ""; bottom: -1px; left: 0; right: 0; height: 2px; background: #57d8c3; }
+.nav-active svg { color: #8d99a7; width: 17px; }
+.muted-link { color: #9da9b6; font-size: 13px; transition: color .15s; }
+.muted-link:hover { color: #57d8c3; }
+.small-icon { width: 15px; height: 15px; }
+.hero { padding: 62px 0 48px; }
+.eyebrow { font-size: 10px; font-weight: 600; letter-spacing: 1.8px; color: #8d99a7; margin-bottom: 18px; }
+h1 { margin: 0; font-size: clamp(56px, 7vw, 82px); line-height: 1.04; font-weight: 680; letter-spacing: -4px; }
+.hero-expansion { margin-top: 9px; color: #a4afbb; font-size: 17px; letter-spacing: .3px; }
+.slogan { margin-top: 23px; color: #57d8c3; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 15px; letter-spacing: -.3px; }
+.hero-description { margin-top: 16px; max-width: 570px; color: #9da9b6; font-size: 15px; line-height: 1.8; }
+.stage-card { padding: 25px; border: 1px solid #2a3541; border-radius: 9px; background: #111820; }
+.stage-label { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 10px; color: #57d8c3; letter-spacing: .7px; }
+.stage-label span { color: #82909f; }
+.stage-icon { display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; margin: 23px 0 15px; border: 1px solid #28514c; border-radius: 8px; color: #57d8c3; background: #122a29; }
+.stage-card h2 { font-size: 17px; font-weight: 550; letter-spacing: -.2px; }
+.stage-card p { color: #9da9b6; font-size: 13px; line-height: 1.8; margin-top: 10px; }
+.stage-note { border-top: 1px solid #29323c; margin-top: 21px; padding-top: 15px; font-size: 11px; color: #8d99a7; line-height: 1.7; }
+.system-panel { border: 1px solid #2b3541; border-radius: 9px; overflow: hidden; background: #111820; }
+.panel-heading { padding: 21px 25px; border-bottom: 1px solid #2b3541; }
+.panel-heading h2 { font-size: 16px; font-weight: 550; }
+.panel-heading p { font-size: 12px; color: #8d99a7; margin-top: 6px; }
+.refresh-button { font-size: 12px; font-weight: 500; border: 1px solid #35414d; border-radius: 6px; padding: 8px 12px; background: #1b2530; cursor: pointer; transition: border-color .15s, background .15s; }
+.refresh-button svg { width: 14px; height: 14px; color: #a1aebb; }
+.refresh-button:hover:not(:disabled) { border-color: #57d8c3; background: #21323a; }
+.refresh-button:disabled { opacity: .6; cursor: wait; }
+.service-row { padding: 27px 25px; }
+.service-row + .service-row { border-left: 1px solid #2b3541; }
+.service-icon { color: #8d99a7; margin-top: 3px; }
+.service-title h3 { font-size: 14px; font-weight: 550; }
+.service-row p { font-size: 12px; color: #8d99a7; margin-top: 9px; }
+.separator { color: #526170; margin-inline: 8px; }
+.service-row code { display: inline-block; font-size: 11px; color: #8c9aaa; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; margin-top: 14px; }
+.status-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 10px; font-weight: 500; border: 1px solid; border-radius: 20px; padding: 3px 8px; white-space: nowrap; }
+.status-dot, .summary-dot { display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+.status-connected { color: #57d8c3; border-color: #28564e; background: #142a28; }
+.status-unavailable { color: #f39494; border-color: #673d44; background: #301e25; }
+.status-checking, .status-unknown { color: #a4afbb; border-color: #3a4653; background: #1c2530; }
+.panel-footer { padding: 13px 25px; border-top: 1px solid #2b3541; background: #0e151d; font-size: 11px; }
+.summary-dot { margin-right: 8px; color: #8d99a7; vertical-align: 2px; }
+.summary-dot.is-ready { color: #57d8c3; }
+.check-time { color: #82909f; font-variant-numeric: tabular-nums; }
+.workspace-note { margin: 24px 0 45px; color: #82909f; }
+.workspace-note svg { flex-shrink: 0; width: 16px; height: 16px; margin-top: 2px; }
+.workspace-note p { font-size: 12px; color: #a3aeba; }
+.workspace-note span { display: block; margin-top: 5px; color: #82909f; font-size: 11px; line-height: 1.7; }
+.site-footer { margin-top: 16px; padding: 21px 0; border-top: 1px solid #252e39; color: #788695; font-size: 11px; }
+.site-footer strong { color: #a3aeba; font-weight: 550; }
+.skip-link { position: absolute; left: 16px; top: -60px; z-index: 20; padding: 10px; border-radius: 4px; color: #0d1117; background: #57d8c3; }
+.skip-link:focus { top: 12px; }
+@media (max-width: 767px) { .page-width { width: calc(100% - 36px); } .hero { padding: 38px 0 30px; gap: 28px; } .hero-description { font-size: 14px; } .stage-card { padding: 20px; } .stage-icon { display: none; } .stage-card h2 { margin-top: 15px; } .service-row + .service-row { border-left: 0; border-top: 1px solid #2b3541; } .service-row, .panel-heading { padding: 20px; } .panel-footer { padding: 13px 20px; } .local-badge { font-size: 10px; } .brand { gap: 9px; } .muted-link { font-size: 11px; } .eyebrow { font-size: 8px; letter-spacing: 1.3px; } .site-footer { margin-top: 0; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

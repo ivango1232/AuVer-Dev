@@ -1,0 +1,75 @@
+---
+config:
+  theme: neutral
+---
+erDiagram
+    direction LR
+    accTitle: AuVer database schema
+    accDescr: Six business tables and the technical SQL migration registry. Snapshot rows and Delta entries reference versions of their dataset.
+
+    datasets ||--o{ dataset_rows : "working state"
+    datasets ||--o{ versions : "version history"
+    datasets ||--o{ audit_log : "operations"
+    versions |o--o| versions : "linear parent"
+    versions ||--o{ version_rows : "Snapshot"
+    versions ||--o{ version_deltas : "Delta"
+    versions |o--o{ audit_log : "dataset_id + version_id"
+
+    datasets {
+        uuid id PK
+        varchar name
+        text description
+        jsonb columns "ordered immutable names"
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    dataset_rows {
+        uuid dataset_id PK,FK
+        uuid row_id PK "stable within dataset"
+        bigint row_position UK
+        jsonb data
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    versions {
+        uuid id PK
+        uuid dataset_id FK,UK
+        bigint version_number UK
+        uuid parent_version_id FK,UK
+        text message
+        timestamptz created_at
+        timestamptz sealed_at "sealed before COMMIT"
+        boolean is_hybrid "automatic storage selection"
+        text storage_method "snapshot | delta"
+        bigint row_count
+        text checksum_sha256 "64 lowercase hex characters"
+    }
+    version_rows {
+        uuid dataset_id FK
+        uuid version_id PK,FK
+        uuid row_id PK "copied stable identity"
+        bigint row_position UK
+        jsonb data
+    }
+    version_deltas {
+        uuid dataset_id FK
+        uuid version_id PK,FK
+        uuid row_id PK "stable identity"
+        text operation "insert | update | move | delete"
+        bigint row_position UK "new position if supplied"
+        jsonb data "insert or update only"
+    }
+    audit_log {
+        bigint id PK "identity"
+        uuid dataset_id FK
+        uuid version_id FK "nullable"
+        text action
+        jsonb details
+        timestamptz occurred_at
+    }
+    schema_migrations {
+        integer version PK
+        text name UK
+        text checksum_sha256
+        timestamptz applied_at
+    }

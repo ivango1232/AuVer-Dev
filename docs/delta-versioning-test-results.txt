@@ -1,0 +1,801 @@
+test_migrations.py
+PASS: migration applied in a separate PostgreSQL test database
+PASS: repeated apply and --check preserve migration checksum and applied_at
+PASS: editing an applied migration is rejected without changing history
+PASS: failing migration rolls back its DDL and registry entry
+PASS: migration number gaps are rejected
+PASS: duplicate migration numbers are rejected
+PASS: two concurrent runners apply a migration exactly once
+PASS: an applied migration missing from disk is rejected
+PASS: a real SQL error rolls back all preceding writes in its transaction
+PASS: COMMIT rejects an unsealed version and rolls back its whole transaction
+Migration/transaction checks passed: 10
+Temporary test database removed; application data was not used
+
+test_import.py
+APPLY 0001_initial_schema.sql
+APPLY 0002_dataset_editing.sql
+APPLY 0003_snapshot_versioning.sql
+APPLY 0004_restore_snapshot.sql
+APPLY 0005_verify_snapshot.sql
+APPLY 0006_delta_versioning.sql
+Migrations complete: 6 applied, 0 skipped
+PASS: all six business tables exist
+PASS: five JSONB fields exist
+PASS: all eight timestamp fields use TIMESTAMPTZ
+PASS: seven business foreign keys exist
+PASS: compound dataset/version foreign keys exist
+PASS: JSONB preserves Unicode, number, boolean, null and array
+PASS: stable row identity survives across two versions
+PASS: editing the working row does not modify a saved snapshot
+PASS: row positions preserve deterministic order including gaps
+PASS: column order is independent of JSONB object key order
+PASS: working edits update dataset and row timestamps
+PASS: dataset name NOT NULL [SQLSTATE 23502]
+PASS: dataset name cannot be blank [SQLSTATE 23514]
+PASS: columns cannot be empty [SQLSTATE 23514]
+PASS: column names are unique [SQLSTATE 23514]
+PASS: column names cannot be blank [SQLSTATE 23514]
+PASS: columns must be strings [SQLSTATE 23514]
+PASS: columns must be an array [SQLSTATE 23514]
+PASS: dataset columns are immutable [SQLSTATE 55000]
+PASS: dataset identity is immutable [SQLSTATE 55000]
+PASS: working row requires an existing dataset [SQLSTATE 23503]
+PASS: working JSONB must be an object [SQLSTATE 23514]
+PASS: working JSONB cannot omit a column [SQLSTATE 23514]
+PASS: working JSONB cannot add a column [SQLSTATE 23514]
+PASS: working JSONB NOT NULL [SQLSTATE 23502]
+PASS: working row position cannot be negative [SQLSTATE 23514]
+PASS: working row positions are unique within a dataset [SQLSTATE 23505]
+PASS: working row identities are unique within a dataset [SQLSTATE 23505]
+PASS: a working row cannot move to another dataset [SQLSTATE 55000]
+PASS: stable row UUID cannot change [SQLSTATE 55000]
+PASS: dataset deletion cannot cascade into history [SQLSTATE 23001]
+PASS: version parent cannot belong to another dataset [SQLSTATE 23503]
+PASS: version numbers must be consecutive [SQLSTATE 23514]
+PASS: a parent cannot acquire a second child [SQLSTATE 23505]
+PASS: version numbers are unique within a dataset [SQLSTATE 23505]
+PASS: storage method is restricted [SQLSTATE 23514]
+PASS: SHA-256 must have 64 lowercase hex characters [SQLSTATE 23514]
+PASS: version row count is nonnegative [SQLSTATE 23514]
+PASS: saved version metadata cannot change [SQLSTATE 55000]
+PASS: a saved version cannot be reopened [SQLSTATE 55000]
+PASS: saved versions cannot be deleted [SQLSTATE 55000]
+PASS: saved versions cannot be truncated [SQLSTATE 55000]
+PASS: snapshot rows cannot refer to a foreign dataset version [SQLSTATE 23503]
+PASS: cannot append to a sealed snapshot [SQLSTATE 55000]
+PASS: snapshot rows cannot be updated [SQLSTATE 55000]
+PASS: snapshot rows cannot be deleted [SQLSTATE 55000]
+PASS: snapshot rows cannot be truncated [SQLSTATE 55000]
+PASS: an unfinished version fails deferred constraints [SQLSTATE 23514]
+PASS: snapshot row count is verified before sealing [SQLSTATE 23514]
+PASS: a draft snapshot also validates row keys [SQLSTATE 23514]
+PASS: snapshot row positions are unique [SQLSTATE 23505]
+PASS: audit version must belong to its dataset [SQLSTATE 23503]
+PASS: audit dataset foreign key is enforced [SQLSTATE 23503]
+PASS: audit action is restricted [SQLSTATE 23514]
+PASS: audit details must be a JSONB object [SQLSTATE 23514]
+PASS: audit records cannot be updated [SQLSTATE 55000]
+PASS: audit records cannot be deleted [SQLSTATE 55000]
+PASS: audit records cannot be truncated [SQLSTATE 55000]
+PASS: working rows cannot bypass triggers through TRUNCATE [SQLSTATE 55000]
+PASS: deleting a working row preserves both historical copies
+PASS: changes are visible within a transaction
+PASS: ROLLBACK TO restores the previous JSONB value
+PASS: deferred uniqueness allows an atomic row order swap
+PASS: first Snapshot and reserved Hybrid metadata
+PASS: all version drafts are sealed before transaction completion
+PASS: outer ROLLBACK preserved row counts: {'datasets': 0, 'dataset_rows': 0, 'versions': 0, 'version_rows': 0, 'audit_log': 0, 'version_deltas': 0}
+SQL checks passed: 66
+PASS empty list
+PASS CSV BOM, semicolon, Cyrillic, metadata, fallback name, order
+PASS pagination, stable UUIDs and leading zeros 25
+PASS pagination, stable UUIDs and leading zeros 50
+PASS pagination, stable UUIDs and leading zeros 100
+PASS comma, custom name, JSON types/null, audit, no versions
+PASS 16 invalid uploads, invalid pagination, UUID and missing dataset
+PASS forced audit failure rolls back dataset and rows
+PASS PostgreSQL outage returns 503 for list, health and import
+PASS isolated suite, test database removed
+
+test_editing.py
+APPLY 0001_initial_schema.sql
+APPLY 0002_dataset_editing.sql
+APPLY 0003_snapshot_versioning.sql
+APPLY 0004_restore_snapshot.sql
+APPLY 0005_verify_snapshot.sql
+APPLY 0006_delta_versioning.sql
+Migrations complete: 6 applied, 0 skipped
+PASS: all six business tables exist
+PASS: five JSONB fields exist
+PASS: all eight timestamp fields use TIMESTAMPTZ
+PASS: seven business foreign keys exist
+PASS: compound dataset/version foreign keys exist
+PASS: JSONB preserves Unicode, number, boolean, null and array
+PASS: stable row identity survives across two versions
+PASS: editing the working row does not modify a saved snapshot
+PASS: row positions preserve deterministic order including gaps
+PASS: column order is independent of JSONB object key order
+PASS: working edits update dataset and row timestamps
+PASS: dataset name NOT NULL [SQLSTATE 23502]
+PASS: dataset name cannot be blank [SQLSTATE 23514]
+PASS: columns cannot be empty [SQLSTATE 23514]
+PASS: column names are unique [SQLSTATE 23514]
+PASS: column names cannot be blank [SQLSTATE 23514]
+PASS: columns must be strings [SQLSTATE 23514]
+PASS: columns must be an array [SQLSTATE 23514]
+PASS: dataset columns are immutable [SQLSTATE 55000]
+PASS: dataset identity is immutable [SQLSTATE 55000]
+PASS: working row requires an existing dataset [SQLSTATE 23503]
+PASS: working JSONB must be an object [SQLSTATE 23514]
+PASS: working JSONB cannot omit a column [SQLSTATE 23514]
+PASS: working JSONB cannot add a column [SQLSTATE 23514]
+PASS: working JSONB NOT NULL [SQLSTATE 23502]
+PASS: working row position cannot be negative [SQLSTATE 23514]
+PASS: working row positions are unique within a dataset [SQLSTATE 23505]
+PASS: working row identities are unique within a dataset [SQLSTATE 23505]
+PASS: a working row cannot move to another dataset [SQLSTATE 55000]
+PASS: stable row UUID cannot change [SQLSTATE 55000]
+PASS: dataset deletion cannot cascade into history [SQLSTATE 23001]
+PASS: version parent cannot belong to another dataset [SQLSTATE 23503]
+PASS: version numbers must be consecutive [SQLSTATE 23514]
+PASS: a parent cannot acquire a second child [SQLSTATE 23505]
+PASS: version numbers are unique within a dataset [SQLSTATE 23505]
+PASS: storage method is restricted [SQLSTATE 23514]
+PASS: SHA-256 must have 64 lowercase hex characters [SQLSTATE 23514]
+PASS: version row count is nonnegative [SQLSTATE 23514]
+PASS: saved version metadata cannot change [SQLSTATE 55000]
+PASS: a saved version cannot be reopened [SQLSTATE 55000]
+PASS: saved versions cannot be deleted [SQLSTATE 55000]
+PASS: saved versions cannot be truncated [SQLSTATE 55000]
+PASS: snapshot rows cannot refer to a foreign dataset version [SQLSTATE 23503]
+PASS: cannot append to a sealed snapshot [SQLSTATE 55000]
+PASS: snapshot rows cannot be updated [SQLSTATE 55000]
+PASS: snapshot rows cannot be deleted [SQLSTATE 55000]
+PASS: snapshot rows cannot be truncated [SQLSTATE 55000]
+PASS: an unfinished version fails deferred constraints [SQLSTATE 23514]
+PASS: snapshot row count is verified before sealing [SQLSTATE 23514]
+PASS: a draft snapshot also validates row keys [SQLSTATE 23514]
+PASS: snapshot row positions are unique [SQLSTATE 23505]
+PASS: audit version must belong to its dataset [SQLSTATE 23503]
+PASS: audit dataset foreign key is enforced [SQLSTATE 23503]
+PASS: audit action is restricted [SQLSTATE 23514]
+PASS: audit details must be a JSONB object [SQLSTATE 23514]
+PASS: audit records cannot be updated [SQLSTATE 55000]
+PASS: audit records cannot be deleted [SQLSTATE 55000]
+PASS: audit records cannot be truncated [SQLSTATE 55000]
+PASS: working rows cannot bypass triggers through TRUNCATE [SQLSTATE 55000]
+PASS: deleting a working row preserves both historical copies
+PASS: changes are visible within a transaction
+PASS: ROLLBACK TO restores the previous JSONB value
+PASS: deferred uniqueness allows an atomic row order swap
+PASS: first Snapshot and reserved Hybrid metadata
+PASS: all version drafts are sealed before transaction completion
+PASS: outer ROLLBACK preserved row counts: {'datasets': 0, 'dataset_rows': 0, 'versions': 0, 'version_rows': 0, 'audit_log': 0, 'version_deltas': 0}
+SQL checks passed: 66
+PASS PATCH stable UUID, ordered columns, Unicode, zeros, special characters, server dates and cell audit
+PASS stale PATCH and DELETE rejected, unchanged PATCH preserves timestamps, revision and audit
+PASS forbidden metadata on all three endpoints, malformed input, missing token, wrong dataset, unknown columns
+PASS append, generated UUID, row timestamps, delete, order, counts, pagination and full audit contents
+PASS exact large integer and decimal, JSON boolean, array, object, null and numeric equality
+PASS two simultaneous saves: one success and one HTTP 409, concurrent appends use distinct positions
+PASS real auver_app login: 17 permission denials, direct SQL no-op and audit bypass prevention
+PASS PostgreSQL overrides forged creation, modification, occurrence and sealing times
+PASS forced audit errors roll back PATCH, POST, DELETE, timestamps and audit; no versions
+PASS isolated suite, test database removed
+
+test_snapshot.py
+APPLY 0001_initial_schema.sql
+APPLY 0002_dataset_editing.sql
+APPLY 0003_snapshot_versioning.sql
+APPLY 0004_restore_snapshot.sql
+APPLY 0005_verify_snapshot.sql
+APPLY 0006_delta_versioning.sql
+Migrations complete: 6 applied, 0 skipped
+PASS: all six business tables exist
+PASS: five JSONB fields exist
+PASS: all eight timestamp fields use TIMESTAMPTZ
+PASS: seven business foreign keys exist
+PASS: compound dataset/version foreign keys exist
+PASS: JSONB preserves Unicode, number, boolean, null and array
+PASS: stable row identity survives across two versions
+PASS: editing the working row does not modify a saved snapshot
+PASS: row positions preserve deterministic order including gaps
+PASS: column order is independent of JSONB object key order
+PASS: working edits update dataset and row timestamps
+PASS: dataset name NOT NULL [SQLSTATE 23502]
+PASS: dataset name cannot be blank [SQLSTATE 23514]
+PASS: columns cannot be empty [SQLSTATE 23514]
+PASS: column names are unique [SQLSTATE 23514]
+PASS: column names cannot be blank [SQLSTATE 23514]
+PASS: columns must be strings [SQLSTATE 23514]
+PASS: columns must be an array [SQLSTATE 23514]
+PASS: dataset columns are immutable [SQLSTATE 55000]
+PASS: dataset identity is immutable [SQLSTATE 55000]
+PASS: working row requires an existing dataset [SQLSTATE 23503]
+PASS: working JSONB must be an object [SQLSTATE 23514]
+PASS: working JSONB cannot omit a column [SQLSTATE 23514]
+PASS: working JSONB cannot add a column [SQLSTATE 23514]
+PASS: working JSONB NOT NULL [SQLSTATE 23502]
+PASS: working row position cannot be negative [SQLSTATE 23514]
+PASS: working row positions are unique within a dataset [SQLSTATE 23505]
+PASS: working row identities are unique within a dataset [SQLSTATE 23505]
+PASS: a working row cannot move to another dataset [SQLSTATE 55000]
+PASS: stable row UUID cannot change [SQLSTATE 55000]
+PASS: dataset deletion cannot cascade into history [SQLSTATE 23001]
+PASS: version parent cannot belong to another dataset [SQLSTATE 23503]
+PASS: version numbers must be consecutive [SQLSTATE 23514]
+PASS: a parent cannot acquire a second child [SQLSTATE 23505]
+PASS: version numbers are unique within a dataset [SQLSTATE 23505]
+PASS: storage method is restricted [SQLSTATE 23514]
+PASS: SHA-256 must have 64 lowercase hex characters [SQLSTATE 23514]
+PASS: version row count is nonnegative [SQLSTATE 23514]
+PASS: saved version metadata cannot change [SQLSTATE 55000]
+PASS: a saved version cannot be reopened [SQLSTATE 55000]
+PASS: saved versions cannot be deleted [SQLSTATE 55000]
+PASS: saved versions cannot be truncated [SQLSTATE 55000]
+PASS: snapshot rows cannot refer to a foreign dataset version [SQLSTATE 23503]
+PASS: cannot append to a sealed snapshot [SQLSTATE 55000]
+PASS: snapshot rows cannot be updated [SQLSTATE 55000]
+PASS: snapshot rows cannot be deleted [SQLSTATE 55000]
+PASS: snapshot rows cannot be truncated [SQLSTATE 55000]
+PASS: an unfinished version fails deferred constraints [SQLSTATE 23514]
+PASS: snapshot row count is verified before sealing [SQLSTATE 23514]
+PASS: a draft snapshot also validates row keys [SQLSTATE 23514]
+PASS: snapshot row positions are unique [SQLSTATE 23505]
+PASS: audit version must belong to its dataset [SQLSTATE 23503]
+PASS: audit dataset foreign key is enforced [SQLSTATE 23503]
+PASS: audit action is restricted [SQLSTATE 23514]
+PASS: audit details must be a JSONB object [SQLSTATE 23514]
+PASS: audit records cannot be updated [SQLSTATE 55000]
+PASS: audit records cannot be deleted [SQLSTATE 55000]
+PASS: audit records cannot be truncated [SQLSTATE 55000]
+PASS: working rows cannot bypass triggers through TRUNCATE [SQLSTATE 55000]
+PASS: deleting a working row preserves both historical copies
+PASS: changes are visible within a transaction
+PASS: ROLLBACK TO restores the previous JSONB value
+PASS: deferred uniqueness allows an atomic row order swap
+PASS: first Snapshot and reserved Hybrid metadata
+PASS: all version drafts are sealed before transaction completion
+PASS: outer ROLLBACK preserved row counts: {'datasets': 0, 'dataset_rows': 0, 'versions': 0, 'version_rows': 0, 'audit_log': 0, 'version_deltas': 0}
+SQL checks passed: 66
+PASS message and forbidden inputs, unknown dataset, no partial records
+PASS v1, UUID, description, server dates, unchanged working metadata, one complete audit event; duplicate rejected
+PASS immutable versions and rows: 14 trigger rejections, 18 role denials, scoped EXECUTE and safe owner/path
+PASS independent numbering, full 53-row copy, UUIDs, positions, UTF-8, quotes, leading zeros, paging and dataset ownership
+PASS v1 -> v2 -> v3 parents, content A/B/A, list order and unchanged old snapshot after edit/delete/append
+PASS forced audit failure and corrupted copy roll back all writes; next v4 preserves gaps in positions
+PASS empty v1 and duplicate rejection
+PASS independent SHA-256 reference, exact large decimal, nested JSON, 12 distinct values, scale normalization, row and column order
+PASS concurrent creation 201/409, snapshot waits for edit, HTTP edit waits for snapshot; consistent states both ways
+PASS all snapshots sealed
+PASS isolated suite, test database removed
+
+test_version_history.py
+APPLY 0001_initial_schema.sql
+APPLY 0002_dataset_editing.sql
+APPLY 0003_snapshot_versioning.sql
+APPLY 0004_restore_snapshot.sql
+APPLY 0005_verify_snapshot.sql
+APPLY 0006_delta_versioning.sql
+Migrations complete: 6 applied, 0 skipped
+PASS: all six business tables exist
+PASS: five JSONB fields exist
+PASS: all eight timestamp fields use TIMESTAMPTZ
+PASS: seven business foreign keys exist
+PASS: compound dataset/version foreign keys exist
+PASS: JSONB preserves Unicode, number, boolean, null and array
+PASS: stable row identity survives across two versions
+PASS: editing the working row does not modify a saved snapshot
+PASS: row positions preserve deterministic order including gaps
+PASS: column order is independent of JSONB object key order
+PASS: working edits update dataset and row timestamps
+PASS: dataset name NOT NULL [SQLSTATE 23502]
+PASS: dataset name cannot be blank [SQLSTATE 23514]
+PASS: columns cannot be empty [SQLSTATE 23514]
+PASS: column names are unique [SQLSTATE 23514]
+PASS: column names cannot be blank [SQLSTATE 23514]
+PASS: columns must be strings [SQLSTATE 23514]
+PASS: columns must be an array [SQLSTATE 23514]
+PASS: dataset columns are immutable [SQLSTATE 55000]
+PASS: dataset identity is immutable [SQLSTATE 55000]
+PASS: working row requires an existing dataset [SQLSTATE 23503]
+PASS: working JSONB must be an object [SQLSTATE 23514]
+PASS: working JSONB cannot omit a column [SQLSTATE 23514]
+PASS: working JSONB cannot add a column [SQLSTATE 23514]
+PASS: working JSONB NOT NULL [SQLSTATE 23502]
+PASS: working row position cannot be negative [SQLSTATE 23514]
+PASS: working row positions are unique within a dataset [SQLSTATE 23505]
+PASS: working row identities are unique within a dataset [SQLSTATE 23505]
+PASS: a working row cannot move to another dataset [SQLSTATE 55000]
+PASS: stable row UUID cannot change [SQLSTATE 55000]
+PASS: dataset deletion cannot cascade into history [SQLSTATE 23001]
+PASS: version parent cannot belong to another dataset [SQLSTATE 23503]
+PASS: version numbers must be consecutive [SQLSTATE 23514]
+PASS: a parent cannot acquire a second child [SQLSTATE 23505]
+PASS: version numbers are unique within a dataset [SQLSTATE 23505]
+PASS: storage method is restricted [SQLSTATE 23514]
+PASS: SHA-256 must have 64 lowercase hex characters [SQLSTATE 23514]
+PASS: version row count is nonnegative [SQLSTATE 23514]
+PASS: saved version metadata cannot change [SQLSTATE 55000]
+PASS: a saved version cannot be reopened [SQLSTATE 55000]
+PASS: saved versions cannot be deleted [SQLSTATE 55000]
+PASS: saved versions cannot be truncated [SQLSTATE 55000]
+PASS: snapshot rows cannot refer to a foreign dataset version [SQLSTATE 23503]
+PASS: cannot append to a sealed snapshot [SQLSTATE 55000]
+PASS: snapshot rows cannot be updated [SQLSTATE 55000]
+PASS: snapshot rows cannot be deleted [SQLSTATE 55000]
+PASS: snapshot rows cannot be truncated [SQLSTATE 55000]
+PASS: an unfinished version fails deferred constraints [SQLSTATE 23514]
+PASS: snapshot row count is verified before sealing [SQLSTATE 23514]
+PASS: a draft snapshot also validates row keys [SQLSTATE 23514]
+PASS: snapshot row positions are unique [SQLSTATE 23505]
+PASS: audit version must belong to its dataset [SQLSTATE 23503]
+PASS: audit dataset foreign key is enforced [SQLSTATE 23503]
+PASS: audit action is restricted [SQLSTATE 23514]
+PASS: audit details must be a JSONB object [SQLSTATE 23514]
+PASS: audit records cannot be updated [SQLSTATE 55000]
+PASS: audit records cannot be deleted [SQLSTATE 55000]
+PASS: audit records cannot be truncated [SQLSTATE 55000]
+PASS: working rows cannot bypass triggers through TRUNCATE [SQLSTATE 55000]
+PASS: deleting a working row preserves both historical copies
+PASS: changes are visible within a transaction
+PASS: ROLLBACK TO restores the previous JSONB value
+PASS: deferred uniqueness allows an atomic row order swap
+PASS: first Snapshot and reserved Hybrid metadata
+PASS: all version drafts are sealed before transaction completion
+PASS: outer ROLLBACK preserved row counts: {'datasets': 0, 'dataset_rows': 0, 'versions': 0, 'version_rows': 0, 'audit_log': 0, 'version_deltas': 0}
+SQL checks passed: 66
+PASS empty history, real dataset name, zero total and legacy empty list
+PASS v1 through v12, count and latest refreshed after each commit; legacy array compatible
+PASS ordering v12..v1, pages 5/5/2/0, total 12 on all pages, latest only on page one
+PASS UUIDs, actual parent links, PostgreSQL timestamps, messages, method, counts and SHA-256
+PASS history available without SELECT on working and snapshot rows in isolated database
+PASS first and latest snapshots differ from working state, no mutation endpoints
+PASS dataset isolation, 404 missing or foreign resources, 422 invalid paging and view
+PASS all six tables identical after browsing including audit, timestamps, links, SHA-256 and data
+PASS isolated suite, test database removed
+
+test_version_comparison.py
+APPLY 0001_initial_schema.sql
+APPLY 0002_dataset_editing.sql
+APPLY 0003_snapshot_versioning.sql
+APPLY 0004_restore_snapshot.sql
+APPLY 0005_verify_snapshot.sql
+APPLY 0006_delta_versioning.sql
+Migrations complete: 6 applied, 0 skipped
+PASS: all six business tables exist
+PASS: five JSONB fields exist
+PASS: all eight timestamp fields use TIMESTAMPTZ
+PASS: seven business foreign keys exist
+PASS: compound dataset/version foreign keys exist
+PASS: JSONB preserves Unicode, number, boolean, null and array
+PASS: stable row identity survives across two versions
+PASS: editing the working row does not modify a saved snapshot
+PASS: row positions preserve deterministic order including gaps
+PASS: column order is independent of JSONB object key order
+PASS: working edits update dataset and row timestamps
+PASS: dataset name NOT NULL [SQLSTATE 23502]
+PASS: dataset name cannot be blank [SQLSTATE 23514]
+PASS: columns cannot be empty [SQLSTATE 23514]
+PASS: column names are unique [SQLSTATE 23514]
+PASS: column names cannot be blank [SQLSTATE 23514]
+PASS: columns must be strings [SQLSTATE 23514]
+PASS: columns must be an array [SQLSTATE 23514]
+PASS: dataset columns are immutable [SQLSTATE 55000]
+PASS: dataset identity is immutable [SQLSTATE 55000]
+PASS: working row requires an existing dataset [SQLSTATE 23503]
+PASS: working JSONB must be an object [SQLSTATE 23514]
+PASS: working JSONB cannot omit a column [SQLSTATE 23514]
+PASS: working JSONB cannot add a column [SQLSTATE 23514]
+PASS: working JSONB NOT NULL [SQLSTATE 23502]
+PASS: working row position cannot be negative [SQLSTATE 23514]
+PASS: working row positions are unique within a dataset [SQLSTATE 23505]
+PASS: working row identities are unique within a dataset [SQLSTATE 23505]
+PASS: a working row cannot move to another dataset [SQLSTATE 55000]
+PASS: stable row UUID cannot change [SQLSTATE 55000]
+PASS: dataset deletion cannot cascade into history [SQLSTATE 23001]
+PASS: version parent cannot belong to another dataset [SQLSTATE 23503]
+PASS: version numbers must be consecutive [SQLSTATE 23514]
+PASS: a parent cannot acquire a second child [SQLSTATE 23505]
+PASS: version numbers are unique within a dataset [SQLSTATE 23505]
+PASS: storage method is restricted [SQLSTATE 23514]
+PASS: SHA-256 must have 64 lowercase hex characters [SQLSTATE 23514]
+PASS: version row count is nonnegative [SQLSTATE 23514]
+PASS: saved version metadata cannot change [SQLSTATE 55000]
+PASS: a saved version cannot be reopened [SQLSTATE 55000]
+PASS: saved versions cannot be deleted [SQLSTATE 55000]
+PASS: saved versions cannot be truncated [SQLSTATE 55000]
+PASS: snapshot rows cannot refer to a foreign dataset version [SQLSTATE 23503]
+PASS: cannot append to a sealed snapshot [SQLSTATE 55000]
+PASS: snapshot rows cannot be updated [SQLSTATE 55000]
+PASS: snapshot rows cannot be deleted [SQLSTATE 55000]
+PASS: snapshot rows cannot be truncated [SQLSTATE 55000]
+PASS: an unfinished version fails deferred constraints [SQLSTATE 23514]
+PASS: snapshot row count is verified before sealing [SQLSTATE 23514]
+PASS: a draft snapshot also validates row keys [SQLSTATE 23514]
+PASS: snapshot row positions are unique [SQLSTATE 23505]
+PASS: audit version must belong to its dataset [SQLSTATE 23503]
+PASS: audit dataset foreign key is enforced [SQLSTATE 23503]
+PASS: audit action is restricted [SQLSTATE 23514]
+PASS: audit details must be a JSONB object [SQLSTATE 23514]
+PASS: audit records cannot be updated [SQLSTATE 55000]
+PASS: audit records cannot be deleted [SQLSTATE 55000]
+PASS: audit records cannot be truncated [SQLSTATE 55000]
+PASS: working rows cannot bypass triggers through TRUNCATE [SQLSTATE 55000]
+PASS: deleting a working row preserves both historical copies
+PASS: changes are visible within a transaction
+PASS: ROLLBACK TO restores the previous JSONB value
+PASS: deferred uniqueness allows an atomic row order swap
+PASS: first Snapshot and reserved Hybrid metadata
+PASS: all version drafts are sealed before transaction completion
+PASS: outer ROLLBACK preserved row counts: {'datasets': 0, 'dataset_rows': 0, 'versions': 0, 'version_rows': 0, 'audit_log': 0, 'version_deltas': 0}
+SQL checks passed: 66
+PASS identical snapshots A/B/A, self, empty/empty, empty/full and full/empty
+PASS nonadjacent mixed diff, stable UUIDs despite duplicate content, single cell and reverse
+PASS column order, null/empty, number/string, boolean, nested array/object, JSONB key order and precision
+PASS position-only and combined moves counted once per UUID
+PASS six filters x four pages, stable order, complete statistics, both row-count identities
+PASS missing/foreign versions and dataset, invalid requests, 405 writes, six tables identical including audit
+PASS isolated suite, test database removed
+
+test_version_restore_export.py
+APPLY 0001_initial_schema.sql
+APPLY 0002_dataset_editing.sql
+APPLY 0003_snapshot_versioning.sql
+APPLY 0004_restore_snapshot.sql
+APPLY 0005_verify_snapshot.sql
+APPLY 0006_delta_versioning.sql
+Migrations complete: 6 applied, 0 skipped
+PASS: all six business tables exist
+PASS: five JSONB fields exist
+PASS: all eight timestamp fields use TIMESTAMPTZ
+PASS: seven business foreign keys exist
+PASS: compound dataset/version foreign keys exist
+PASS: JSONB preserves Unicode, number, boolean, null and array
+PASS: stable row identity survives across two versions
+PASS: editing the working row does not modify a saved snapshot
+PASS: row positions preserve deterministic order including gaps
+PASS: column order is independent of JSONB object key order
+PASS: working edits update dataset and row timestamps
+PASS: dataset name NOT NULL [SQLSTATE 23502]
+PASS: dataset name cannot be blank [SQLSTATE 23514]
+PASS: columns cannot be empty [SQLSTATE 23514]
+PASS: column names are unique [SQLSTATE 23514]
+PASS: column names cannot be blank [SQLSTATE 23514]
+PASS: columns must be strings [SQLSTATE 23514]
+PASS: columns must be an array [SQLSTATE 23514]
+PASS: dataset columns are immutable [SQLSTATE 55000]
+PASS: dataset identity is immutable [SQLSTATE 55000]
+PASS: working row requires an existing dataset [SQLSTATE 23503]
+PASS: working JSONB must be an object [SQLSTATE 23514]
+PASS: working JSONB cannot omit a column [SQLSTATE 23514]
+PASS: working JSONB cannot add a column [SQLSTATE 23514]
+PASS: working JSONB NOT NULL [SQLSTATE 23502]
+PASS: working row position cannot be negative [SQLSTATE 23514]
+PASS: working row positions are unique within a dataset [SQLSTATE 23505]
+PASS: working row identities are unique within a dataset [SQLSTATE 23505]
+PASS: a working row cannot move to another dataset [SQLSTATE 55000]
+PASS: stable row UUID cannot change [SQLSTATE 55000]
+PASS: dataset deletion cannot cascade into history [SQLSTATE 23001]
+PASS: version parent cannot belong to another dataset [SQLSTATE 23503]
+PASS: version numbers must be consecutive [SQLSTATE 23514]
+PASS: a parent cannot acquire a second child [SQLSTATE 23505]
+PASS: version numbers are unique within a dataset [SQLSTATE 23505]
+PASS: storage method is restricted [SQLSTATE 23514]
+PASS: SHA-256 must have 64 lowercase hex characters [SQLSTATE 23514]
+PASS: version row count is nonnegative [SQLSTATE 23514]
+PASS: saved version metadata cannot change [SQLSTATE 55000]
+PASS: a saved version cannot be reopened [SQLSTATE 55000]
+PASS: saved versions cannot be deleted [SQLSTATE 55000]
+PASS: saved versions cannot be truncated [SQLSTATE 55000]
+PASS: snapshot rows cannot refer to a foreign dataset version [SQLSTATE 23503]
+PASS: cannot append to a sealed snapshot [SQLSTATE 55000]
+PASS: snapshot rows cannot be updated [SQLSTATE 55000]
+PASS: snapshot rows cannot be deleted [SQLSTATE 55000]
+PASS: snapshot rows cannot be truncated [SQLSTATE 55000]
+PASS: an unfinished version fails deferred constraints [SQLSTATE 23514]
+PASS: snapshot row count is verified before sealing [SQLSTATE 23514]
+PASS: a draft snapshot also validates row keys [SQLSTATE 23514]
+PASS: snapshot row positions are unique [SQLSTATE 23505]
+PASS: audit version must belong to its dataset [SQLSTATE 23503]
+PASS: audit dataset foreign key is enforced [SQLSTATE 23503]
+PASS: audit action is restricted [SQLSTATE 23514]
+PASS: audit details must be a JSONB object [SQLSTATE 23514]
+PASS: audit records cannot be updated [SQLSTATE 55000]
+PASS: audit records cannot be deleted [SQLSTATE 55000]
+PASS: audit records cannot be truncated [SQLSTATE 55000]
+PASS: working rows cannot bypass triggers through TRUNCATE [SQLSTATE 55000]
+PASS: deleting a working row preserves both historical copies
+PASS: changes are visible within a transaction
+PASS: ROLLBACK TO restores the previous JSONB value
+PASS: deferred uniqueness allows an atomic row order swap
+PASS: first Snapshot and reserved Hybrid metadata
+PASS: all version drafts are sealed before transaction completion
+PASS: outer ROLLBACK preserved row counts: {'datasets': 0, 'dataset_rows': 0, 'versions': 0, 'version_rows': 0, 'audit_log': 0, 'version_deltas': 0}
+SQL checks passed: 66
+PASS restore EXECUTE scoped, no direct UUID, position or audit writes
+PASS first, intermediate, reordered, empty and latest snapshots; UUID, positions with gaps, columns, data and SHA-256
+PASS PostgreSQL updated_at and version_restored audit; no-op preserves all five tables; no new version
+PASS forced final audit failure rolls back deletes, updates, inserts, timestamps and audit
+PASS stale edit waits then 409; stale restore waits then 409; simultaneous restores serialized
+PASS historical CSV/JSON, Unicode filename and content, headers, quotes, delimiters, newlines and leading zeros
+PASS empty exports, numeric precision, nested JSON, bool, null, empty string, column order, no internal fields, read-only
+PASS foreign, absent and invalid IDs, unsupported format, service dates and invalid revision rejected
+PASS restored exact JSON and explicit subsequent Snapshot v5 with original v4 parent
+PASS same values with a different UUID still restore the historical identity
+PASS isolated suite, test database removed
+
+test_version_integrity.py
+APPLY 0001_initial_schema.sql
+APPLY 0002_dataset_editing.sql
+APPLY 0003_snapshot_versioning.sql
+APPLY 0004_restore_snapshot.sql
+APPLY 0005_verify_snapshot.sql
+APPLY 0006_delta_versioning.sql
+Migrations complete: 6 applied, 0 skipped
+PASS: all six business tables exist
+PASS: five JSONB fields exist
+PASS: all eight timestamp fields use TIMESTAMPTZ
+PASS: seven business foreign keys exist
+PASS: compound dataset/version foreign keys exist
+PASS: JSONB preserves Unicode, number, boolean, null and array
+PASS: stable row identity survives across two versions
+PASS: editing the working row does not modify a saved snapshot
+PASS: row positions preserve deterministic order including gaps
+PASS: column order is independent of JSONB object key order
+PASS: working edits update dataset and row timestamps
+PASS: dataset name NOT NULL [SQLSTATE 23502]
+PASS: dataset name cannot be blank [SQLSTATE 23514]
+PASS: columns cannot be empty [SQLSTATE 23514]
+PASS: column names are unique [SQLSTATE 23514]
+PASS: column names cannot be blank [SQLSTATE 23514]
+PASS: columns must be strings [SQLSTATE 23514]
+PASS: columns must be an array [SQLSTATE 23514]
+PASS: dataset columns are immutable [SQLSTATE 55000]
+PASS: dataset identity is immutable [SQLSTATE 55000]
+PASS: working row requires an existing dataset [SQLSTATE 23503]
+PASS: working JSONB must be an object [SQLSTATE 23514]
+PASS: working JSONB cannot omit a column [SQLSTATE 23514]
+PASS: working JSONB cannot add a column [SQLSTATE 23514]
+PASS: working JSONB NOT NULL [SQLSTATE 23502]
+PASS: working row position cannot be negative [SQLSTATE 23514]
+PASS: working row positions are unique within a dataset [SQLSTATE 23505]
+PASS: working row identities are unique within a dataset [SQLSTATE 23505]
+PASS: a working row cannot move to another dataset [SQLSTATE 55000]
+PASS: stable row UUID cannot change [SQLSTATE 55000]
+PASS: dataset deletion cannot cascade into history [SQLSTATE 23001]
+PASS: version parent cannot belong to another dataset [SQLSTATE 23503]
+PASS: version numbers must be consecutive [SQLSTATE 23514]
+PASS: a parent cannot acquire a second child [SQLSTATE 23505]
+PASS: version numbers are unique within a dataset [SQLSTATE 23505]
+PASS: storage method is restricted [SQLSTATE 23514]
+PASS: SHA-256 must have 64 lowercase hex characters [SQLSTATE 23514]
+PASS: version row count is nonnegative [SQLSTATE 23514]
+PASS: saved version metadata cannot change [SQLSTATE 55000]
+PASS: a saved version cannot be reopened [SQLSTATE 55000]
+PASS: saved versions cannot be deleted [SQLSTATE 55000]
+PASS: saved versions cannot be truncated [SQLSTATE 55000]
+PASS: snapshot rows cannot refer to a foreign dataset version [SQLSTATE 23503]
+PASS: cannot append to a sealed snapshot [SQLSTATE 55000]
+PASS: snapshot rows cannot be updated [SQLSTATE 55000]
+PASS: snapshot rows cannot be deleted [SQLSTATE 55000]
+PASS: snapshot rows cannot be truncated [SQLSTATE 55000]
+PASS: an unfinished version fails deferred constraints [SQLSTATE 23514]
+PASS: snapshot row count is verified before sealing [SQLSTATE 23514]
+PASS: a draft snapshot also validates row keys [SQLSTATE 23514]
+PASS: snapshot row positions are unique [SQLSTATE 23505]
+PASS: audit version must belong to its dataset [SQLSTATE 23503]
+PASS: audit dataset foreign key is enforced [SQLSTATE 23503]
+PASS: audit action is restricted [SQLSTATE 23514]
+PASS: audit details must be a JSONB object [SQLSTATE 23514]
+PASS: audit records cannot be updated [SQLSTATE 55000]
+PASS: audit records cannot be deleted [SQLSTATE 55000]
+PASS: audit records cannot be truncated [SQLSTATE 55000]
+PASS: working rows cannot bypass triggers through TRUNCATE [SQLSTATE 55000]
+PASS: deleting a working row preserves both historical copies
+PASS: changes are visible within a transaction
+PASS: ROLLBACK TO restores the previous JSONB value
+PASS: deferred uniqueness allows an atomic row order swap
+PASS: first Snapshot and reserved Hybrid metadata
+PASS: all version drafts are sealed before transaction completion
+PASS: outer ROLLBACK preserved row counts: {'datasets': 0, 'dataset_rows': 0, 'versions': 0, 'version_rows': 0, 'audit_log': 0, 'version_deltas': 0}
+SQL checks passed: 66
+PASS restricted verifier, raw digest remains private
+PASS repeated verification without writes, real restore with position gaps, nested values and empty snapshot
+PASS missing/foreign IDs, invalid parameters and body, forbidden POST, unsupported method unavailable
+PASS isolated mismatch: cell, SHA-256 match=False, rows=2/2
+PASS isolated mismatch: insert, SHA-256 match=False, rows=3/2
+PASS isolated mismatch: delete, SHA-256 match=False, rows=1/2
+PASS isolated mismatch: order, SHA-256 match=False, rows=2/2
+PASS isolated mismatch: stored SHA-256, SHA-256 match=False, rows=2/2
+PASS isolated mismatch: count only, SHA-256 match=True, rows=2/3
+REPRO  Isolated restore | UUIDs, positions, column order, cell values and counts
+REPRO  v1 | 32 rows | restored | PASS
+REPRO  Stored   SHA-256 6ab02a94e52370b0ed656fe1155c06101f6ee20408da4e8552428e16ddf23d1b
+REPRO  Restored SHA-256 6ab02a94e52370b0ed656fe1155c06101f6ee20408da4e8552428e16ddf23d1b
+REPRO  v2 | 32 rows | restored | PASS
+REPRO  Stored   SHA-256 64b4db65dc34e0a498bb7fc55800494e87eafd1fb2599b2bea0f35f8de62ed4d
+REPRO  Restored SHA-256 64b4db65dc34e0a498bb7fc55800494e87eafd1fb2599b2bea0f35f8de62ed4d
+REPRO  v3 | 33 rows | restored | PASS
+REPRO  Stored   SHA-256 cfc44a67e5bcfa9f3f0b5fa72781c7a3c146634232eb20f6e8891c0a0fa252d3
+REPRO  Restored SHA-256 cfc44a67e5bcfa9f3f0b5fa72781c7a3c146634232eb20f6e8891c0a0fa252d3
+REPRO  v4 | 33 rows | restored | PASS
+REPRO  Stored   SHA-256 db8cea59e198193b37da881cbcf5613716a6d22ec0e9ea6ad79fd464b2d6be24
+REPRO  Restored SHA-256 db8cea59e198193b37da881cbcf5613716a6d22ec0e9ea6ad79fd464b2d6be24
+REPRO  v5 | 32 rows | restored | PASS
+REPRO  Stored   SHA-256 26b2105c4aafac76104ee47fbc5bd67e5bac165281666ef20a32bede3d265c08
+REPRO  Restored SHA-256 26b2105c4aafac76104ee47fbc5bd67e5bac165281666ef20a32bede3d265c08
+REPRO  PASS: 5 versions reproduced. Source database read-only.
+PASS isolated PostgreSQL outage returns 503
+PASS isolated suite, test database removed
+
+test_delta_versioning.py
+APPLY 0001_initial_schema.sql
+APPLY 0002_dataset_editing.sql
+APPLY 0003_snapshot_versioning.sql
+APPLY 0004_restore_snapshot.sql
+APPLY 0005_verify_snapshot.sql
+APPLY 0006_delta_versioning.sql
+Migrations complete: 6 applied, 0 skipped
+PASS: all six business tables exist
+PASS: five JSONB fields exist
+PASS: all eight timestamp fields use TIMESTAMPTZ
+PASS: seven business foreign keys exist
+PASS: compound dataset/version foreign keys exist
+PASS: JSONB preserves Unicode, number, boolean, null and array
+PASS: stable row identity survives across two versions
+PASS: editing the working row does not modify a saved snapshot
+PASS: row positions preserve deterministic order including gaps
+PASS: column order is independent of JSONB object key order
+PASS: working edits update dataset and row timestamps
+PASS: dataset name NOT NULL [SQLSTATE 23502]
+PASS: dataset name cannot be blank [SQLSTATE 23514]
+PASS: columns cannot be empty [SQLSTATE 23514]
+PASS: column names are unique [SQLSTATE 23514]
+PASS: column names cannot be blank [SQLSTATE 23514]
+PASS: columns must be strings [SQLSTATE 23514]
+PASS: columns must be an array [SQLSTATE 23514]
+PASS: dataset columns are immutable [SQLSTATE 55000]
+PASS: dataset identity is immutable [SQLSTATE 55000]
+PASS: working row requires an existing dataset [SQLSTATE 23503]
+PASS: working JSONB must be an object [SQLSTATE 23514]
+PASS: working JSONB cannot omit a column [SQLSTATE 23514]
+PASS: working JSONB cannot add a column [SQLSTATE 23514]
+PASS: working JSONB NOT NULL [SQLSTATE 23502]
+PASS: working row position cannot be negative [SQLSTATE 23514]
+PASS: working row positions are unique within a dataset [SQLSTATE 23505]
+PASS: working row identities are unique within a dataset [SQLSTATE 23505]
+PASS: a working row cannot move to another dataset [SQLSTATE 55000]
+PASS: stable row UUID cannot change [SQLSTATE 55000]
+PASS: dataset deletion cannot cascade into history [SQLSTATE 23001]
+PASS: version parent cannot belong to another dataset [SQLSTATE 23503]
+PASS: version numbers must be consecutive [SQLSTATE 23514]
+PASS: a parent cannot acquire a second child [SQLSTATE 23505]
+PASS: version numbers are unique within a dataset [SQLSTATE 23505]
+PASS: storage method is restricted [SQLSTATE 23514]
+PASS: SHA-256 must have 64 lowercase hex characters [SQLSTATE 23514]
+PASS: version row count is nonnegative [SQLSTATE 23514]
+PASS: saved version metadata cannot change [SQLSTATE 55000]
+PASS: a saved version cannot be reopened [SQLSTATE 55000]
+PASS: saved versions cannot be deleted [SQLSTATE 55000]
+PASS: saved versions cannot be truncated [SQLSTATE 55000]
+PASS: snapshot rows cannot refer to a foreign dataset version [SQLSTATE 23503]
+PASS: cannot append to a sealed snapshot [SQLSTATE 55000]
+PASS: snapshot rows cannot be updated [SQLSTATE 55000]
+PASS: snapshot rows cannot be deleted [SQLSTATE 55000]
+PASS: snapshot rows cannot be truncated [SQLSTATE 55000]
+PASS: an unfinished version fails deferred constraints [SQLSTATE 23514]
+PASS: snapshot row count is verified before sealing [SQLSTATE 23514]
+PASS: a draft snapshot also validates row keys [SQLSTATE 23514]
+PASS: snapshot row positions are unique [SQLSTATE 23505]
+PASS: audit version must belong to its dataset [SQLSTATE 23503]
+PASS: audit dataset foreign key is enforced [SQLSTATE 23503]
+PASS: audit action is restricted [SQLSTATE 23514]
+PASS: audit details must be a JSONB object [SQLSTATE 23514]
+PASS: audit records cannot be updated [SQLSTATE 55000]
+PASS: audit records cannot be deleted [SQLSTATE 55000]
+PASS: audit records cannot be truncated [SQLSTATE 55000]
+PASS: working rows cannot bypass triggers through TRUNCATE [SQLSTATE 55000]
+PASS: deleting a working row preserves both historical copies
+PASS: changes are visible within a transaction
+PASS: ROLLBACK TO restores the previous JSONB value
+PASS: deferred uniqueness allows an atomic row order swap
+PASS: first Snapshot and reserved Hybrid metadata
+PASS: all version drafts are sealed before transaction completion
+PASS: outer ROLLBACK preserved row counts: {'datasets': 0, 'dataset_rows': 0, 'versions': 0, 'version_rows': 0, 'audit_log': 0, 'version_deltas': 0}
+SQL checks passed: 66
+PASS first Delta blocked by SQL and API, default Snapshot, one-cell change, no-op 409
+PASS mixed chain S-D-D-D-D-S-D, insert/delete, multi-cell edit + move, move only, empty, equal SHA-256
+PASS all 7 historical states: metadata, paging, four Diff combinations, CSV/JSON, UUIDs, positions, data, restore, verification
+PASS Delta immutability, cross-dataset FK, role restrictions, final audit failure rolls back all six tables
+PASS concurrent Delta requests: 201 + 409, one v8, one change, one audit event
+PASS isolated corruption detected, unsafe restore rolled back, newer Snapshot boundary unaffected
+PASS position gaps, UUID replacement with identical values, exact large number and nested JSONB
+PASS 120 consecutive deltas, broken parent numbering rejected, cannot extend invalid chain
+DEMO Snapshot v1: 1000 stored rows
+DEMO Delta v2: 1 edited cell, 1 stored update, 0 snapshot rows, 1000 replayed and restored rows
+DEMO Reference SHA-256: 908572abfa13b0678dea7c9cc4af6fb88496738f9e3ea4f19d4a01180e11f65d
+DEMO Restored  SHA-256: 908572abfa13b0678dea7c9cc4af6fb88496738f9e3ea4f19d4a01180e11f65d
+PASS isolated suite, test database removed
+
+Working database, migration and build:
+SKIP 0001_initial_schema.sql
+SKIP 0002_dataset_editing.sql
+SKIP 0003_snapshot_versioning.sql
+SKIP 0004_restore_snapshot.sql
+SKIP 0005_verify_snapshot.sql
+APPLY 0006_delta_versioning.sql
+Migrations complete: 1 applied, 5 skipped
+SKIP 0001_initial_schema.sql
+SKIP 0002_dataset_editing.sql
+SKIP 0003_snapshot_versioning.sql
+SKIP 0004_restore_snapshot.sql
+SKIP 0005_verify_snapshot.sql
+SKIP 0006_delta_versioning.sql
+Schema is up to date
+#13 0.549 > tsc --noEmit && vite build
+#13 1.634 ✓ built in 290ms
+ Image auver-frontend Built 
+ Container auver-backend-1 Healthy 
+ Container auver-frontend-1 Starting 
+ Container auver-frontend-1 Started 
+ Container auver-frontend-1 Waiting 
+ Container auver-db-1 Waiting 
+ Container auver-backend-1 Waiting 
+ Container auver-db-1 Healthy 
+ Container auver-backend-1 Healthy 
+ Container auver-frontend-1 Healthy
+Before docker compose restart
+PASS employees v1 32 rows SHA-256 6ab02a94e52370b0ed656fe1155c06101f6ee20408da4e8552428e16ddf23d1b
+PASS employees v2 32 rows SHA-256 64b4db65dc34e0a498bb7fc55800494e87eafd1fb2599b2bea0f35f8de62ed4d
+PASS employees v3 33 rows SHA-256 cfc44a67e5bcfa9f3f0b5fa72781c7a3c146634232eb20f6e8891c0a0fa252d3
+PASS employees v4 33 rows SHA-256 db8cea59e198193b37da881cbcf5613716a6d22ec0e9ea6ad79fd464b2d6be24
+PASS employees v5 32 rows SHA-256 26b2105c4aafac76104ee47fbc5bd67e5bac165281666ef20a32bede3d265c08
+UI test database: id|version|method|rows|status|SHA-256|deltas|snapshot rows|replayed rows
+a451257a-7776-47ef-a748-882df53efc01|1|snapshot|1000|verified|b031f3db2b8edb2d3d490aceca140197ec63b21f3a2c4d511d12ae5c2772c56c|0|1000|1000
+a2324b6f-7157-43e1-a81a-84a07f617bd2|2|delta|1000|verified|908572abfa13b0678dea7c9cc4af6fb88496738f9e3ea4f19d4a01180e11f65d|1|0|1000
+
+After docker compose restart
+PASS employees v1 32 rows SHA-256 6ab02a94e52370b0ed656fe1155c06101f6ee20408da4e8552428e16ddf23d1b
+PASS employees v2 32 rows SHA-256 64b4db65dc34e0a498bb7fc55800494e87eafd1fb2599b2bea0f35f8de62ed4d
+PASS employees v3 33 rows SHA-256 cfc44a67e5bcfa9f3f0b5fa72781c7a3c146634232eb20f6e8891c0a0fa252d3
+PASS employees v4 33 rows SHA-256 db8cea59e198193b37da881cbcf5613716a6d22ec0e9ea6ad79fd464b2d6be24
+PASS employees v5 32 rows SHA-256 26b2105c4aafac76104ee47fbc5bd67e5bac165281666ef20a32bede3d265c08
+UI test database: id|version|method|rows|status|SHA-256|deltas|snapshot rows|replayed rows
+a451257a-7776-47ef-a748-882df53efc01|1|snapshot|1000|verified|b031f3db2b8edb2d3d490aceca140197ec63b21f3a2c4d511d12ae5c2772c56c|0|1000|1000
+a2324b6f-7157-43e1-a81a-84a07f617bd2|2|delta|1000|verified|908572abfa13b0678dea7c9cc4af6fb88496738f9e3ea4f19d4a01180e11f65d|1|0|1000
+
+PASS demo Snapshot and Delta, all five employees versions unchanged after restart
+PASS frontend, API health through both ports, Swagger and OpenAPI 0.10.0 Snapshot/Delta
+PASS every row and field identical to pre-delta.dump: datasets 3
+PASS every row and field identical to pre-delta.dump: dataset_rows 96
+PASS every row and field identical to pre-delta.dump: versions 5
+PASS every row and field identical to pre-delta.dump: version_rows 162
+PASS every row and field identical to pre-delta.dump: audit_log 15
+PASS working version_deltas empty, 0 disabled triggers
+Mixed Snapshot/Delta copy and isolated restore after restart:
+REPRO  Isolated restore | UUIDs, positions, column order, cell values and counts
+REPRO  v1 | 1000 rows | restored | PASS
+REPRO  Stored   SHA-256 b031f3db2b8edb2d3d490aceca140197ec63b21f3a2c4d511d12ae5c2772c56c
+REPRO  Restored SHA-256 b031f3db2b8edb2d3d490aceca140197ec63b21f3a2c4d511d12ae5c2772c56c
+REPRO  v2 | 1000 rows | restored | PASS
+REPRO  Stored   SHA-256 908572abfa13b0678dea7c9cc4af6fb88496738f9e3ea4f19d4a01180e11f65d
+REPRO  Restored SHA-256 908572abfa13b0678dea7c9cc4af6fb88496738f9e3ea4f19d4a01180e11f65d
+REPRO  PASS: 2 versions reproduced. Source database read-only.
+backend healthy
+db healthy
+frontend healthy
+
+
+test_delta_restart.ps1
+APPLY 0001_initial_schema.sql
+APPLY 0002_dataset_editing.sql
+APPLY 0003_snapshot_versioning.sql
+APPLY 0004_restore_snapshot.sql
+APPLY 0005_verify_snapshot.sql
+APPLY 0006_delta_versioning.sql
+Migrations complete: 6 applied, 0 skipped
+Before restart: a5483ffd-12a9-433d-9525-3450c80ef68d|verified|908572abfa13b0678dea7c9cc4af6fb88496738f9e3ea4f19d4a01180e11f65d|1000|1|1000|1000
+After restart:  a5483ffd-12a9-433d-9525-3450c80ef68d|verified|908572abfa13b0678dea7c9cc4af6fb88496738f9e3ea4f19d4a01180e11f65d|1000|1|1000|1000
+PASS Delta ID, SHA-256, 1 change and 1000 rows preserved after Compose restart

@@ -1,0 +1,8 @@
+{
+  "name": "auver-swagger-assets",
+  "private": true,
+  "version": "0.1.0",
+  "dependencies": {
+    "swagger-ui-dist": "5.36.0"
+  }
+}
