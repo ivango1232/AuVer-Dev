@@ -8,6 +8,7 @@ from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel
 
+from app.database import save_version
 from app.imports import LIMIT, MAX_BYTES, invalid, parse_file, unique_object
 
 router = APIRouter(prefix="/api/datasets", tags=["Наборы данных"],
@@ -23,6 +24,7 @@ class Dataset(BaseModel):
     updated_at: datetime
     row_count: int
     column_count: int
+    version_count: int
     revision: str
 
 
@@ -44,7 +46,8 @@ class Page(BaseModel):
 METADATA = """
     SELECT d.*, encode(sha256(uuid_send(d.id) || timestamptz_send(d.updated_at)), 'hex') AS revision,
            jsonb_array_length(d.columns) AS column_count,
-           (SELECT count(*) FROM dataset_rows r WHERE r.dataset_id=d.id) AS row_count
+           (SELECT count(*) FROM dataset_rows r WHERE r.dataset_id=d.id) AS row_count,
+           (SELECT count(*) FROM versions v WHERE v.dataset_id=d.id AND v.sealed_at IS NOT NULL) AS version_count
     FROM datasets d
 """
 
@@ -70,10 +73,11 @@ async def check_form(request: Request):
 
 @router.post("/import", dependencies=[Depends(check_form)], status_code=201, response_model=Dataset,
              summary="Импортировать таблицу CSV или JSON",
-             response_description="Набор сохранён вместе со строками и записью журнала",
+             response_description="Набор сохранён вместе со строками, версией v1 (Snapshot) и записями журнала",
              responses={413: {"description": "Превышен размер файла"},
                         415: {"description": "Формат не поддерживается"},
-                        422: {"description": "Ошибка структуры или параметров"}})
+                        422: {"description": "Ошибка структуры или параметров"},
+                        500: {"description": "Не удалось сохранить исходную версию набора"}})
 def import_dataset(
     file: UploadFile = File(description=f"CSV или массив объектов JSON в UTF-8, до {LIMIT} МиБ"),
     name: str = Form("", description="По умолчанию имя файла без расширения"),
@@ -89,6 +93,12 @@ def import_dataset(
                 (title, description, Jsonb(columns), Jsonb(rows, dumps=simplejson.dumps),
                  details["filename"], details["format"]),
             ).fetchone()["id"]
+            try:
+                initial = save_version(db, key, "Исходный импорт", "snapshot")
+            except psycopg.IntegrityError:
+                raise HTTPException(500, "Нарушена целостность исходной версии набора.")
+            if initial is None:
+                raise HTTPException(500, "Не удалось сохранить исходную версию набора.")
             return metadata(db, key)
     except (psycopg.DataError, psycopg.IntegrityError, psycopg.errors.ProgramLimitExceeded,
             UnicodeError, RecursionError, ValueError):

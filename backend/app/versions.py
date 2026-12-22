@@ -7,6 +7,7 @@ import psycopg
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from pydantic import AliasChoices, BaseModel, ConfigDict, Field
 
+from app.database import save_version
 from app.datasets import connect
 
 
@@ -61,7 +62,7 @@ class VersionMetadata(BaseModel):
     message: str
     created_at: datetime
     sealed_at: datetime
-    versioning_method: VersioningMethod = Field(description="Метод, выбранный пользователем")
+    versioning_method: VersioningMethod = Field(description="Метод версионирования")
     storage_method: Literal["snapshot", "delta"] = Field(description="Физическое хранение версии")
     chain_length: int = Field(description="Число последовательных Delta от последнего полного снимка")
     stored_records: int = Field(description="Число записей, сохранённых для этой версии")
@@ -154,8 +155,7 @@ def create_version(dataset_id: UUID, body: VersionInput) -> Version:
         with connect() as db:
             hybrid = body.versioning_method == "hybrid"
             storage = hybrid_storage(db, dataset_id) if hybrid else body.versioning_method
-            key = db.execute("SELECT public.auver_create_version(%s, %s, %s, %s) AS id",
-                             (dataset_id, body.message, storage, hybrid)).fetchone()["id"]
+            key = save_version(db, dataset_id, body.message, storage, hybrid)
             if key is None:
                 raise HTTPException(409, "С момента создания последней версии данные не изменились")
             return Version(**metadata(db, dataset_id, key))

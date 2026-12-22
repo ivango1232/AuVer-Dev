@@ -9,7 +9,7 @@ from urllib.request import urlopen
 from uuid import uuid4
 
 from test_editing import write
-from test_import import BASE, call, run, upload
+from test_import import BASE, call, initial_version, run, upload
 from test_snapshot import create, wait_for_lock
 from test_version_history import state
 
@@ -47,13 +47,36 @@ def matches(db, version):
         version["row_count"], version["checksum_sha256"])
 
 
+def verify_import_recovery(db):
+    for method in ("snapshot", "delta", "hybrid"):
+        dataset = upload("Город\nТула".encode())
+        url = "/datasets/" + dataset["id"]
+        row = call(url + "/rows")["items"][0]
+        write(url + "/rows/" + row["row_id"], "PATCH", {"data": {"Город": "Омск"}}, row["revision"])
+        second = write(url + "/versions", "POST",
+                       {"message": "Смена города", "versioning_method": method}, status=201)
+        first, latest = reversed(call(url + "/versions"))
+        assert latest == second and second["version_number"] == 2 and second["versioning_method"] == method
+        assert first["version_number"] == 1 and first["message"] == "Исходный импорт"
+        assert first["storage_method"] == first["versioning_method"] == "snapshot"
+        assert second["parent_version_id"] == first["id"]
+        assert call(endpoint(first) + "/rows")["items"][0]["data"] == {"Город": "Тула"}
+        assert call(endpoint(second) + "/rows")["items"][0]["data"] == {"Город": "Омск"}
+        assert restore(first, revision=call(url)["revision"]) == {"changed": True}
+        assert call(url + "/rows")["items"][0]["data"] == row["data"]
+        assert call(url)["version_count"] == 2 and call(url + "/versions") == [second, first]
+        matches(db, first)
+        print(f"PASS import -> immediate edit -> {method} v2 -> restore original cell from v1")
+
+
 def verify(db, admin):
+    verify_import_recovery(db)
     d = upload('Код,Имя,Заметка\r\n0001,Анна,"Офис ""Юг"", этаж 2"\r\n0002,Илья,"а;\nб"\r\n0003,Ольга,'.encode(),
                "employees.csv")
     key = d["id"]
     url = "/datasets/" + key
     rows = call(url + "/rows")["items"]
-    first = create(url, "Начало")
+    first = initial_version(url)
     item = url + "/rows/" + rows[0]["row_id"]
     write(item, "PATCH", {"data": {"Имя": "Елена"}}, rows[0]["revision"])
     write(url + "/rows/" + rows[1]["row_id"], "DELETE", None, rows[1]["revision"])
@@ -131,7 +154,7 @@ def verify(db, admin):
 
     data = '[{"Код":"0001","q\\"x":null,"a":true,"x":[1,{"n":false}],"s":"","val":123456789012345678.123456789}]'
     typed_url = "/datasets/" + upload(data.encode(), "typed.json", name="Отчёт / Север")["id"]
-    typed = create(typed_url)
+    typed = initial_version(typed_url)
     r = call(typed_url + "/rows")["items"][0]
     write(typed_url + "/rows/" + r["row_id"], "PATCH", {"data": {"Код": "0009"}}, r["revision"])
     before = state(db)
@@ -178,7 +201,7 @@ def verify(db, admin):
     print("PASS restored exact JSON and explicit subsequent Snapshot v5 with original v4 parent")
 
     equal_url = "/datasets/" + upload(b"code\n0001")["id"]
-    same = create(equal_url)
+    same = initial_version(equal_url)
     original = call(equal_url + "/rows")["items"][0]
     write(equal_url + "/rows/" + original["row_id"], "DELETE", None, original["revision"])
     write(equal_url + "/rows", "POST", {"data": original["data"]}, status=201)

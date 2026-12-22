@@ -2,7 +2,7 @@ from datetime import datetime
 import uuid
 
 from test_editing import write
-from test_import import call, run, upload
+from test_import import call, initial_version, legacy_dataset, run, upload
 from test_snapshot import create
 
 
@@ -12,7 +12,7 @@ def state(db):
 
 
 def verify(db, admin):
-    d = upload("Код,Город\n0001,Тула\n0002,Омск".encode(), "employees.csv")
+    d = legacy_dataset(db, [{"Код": "0001", "Город": "Тула"}, {"Код": "0002", "Город": "Омск"}], "employees")
     other = upload(b'[{"x":true}]', "sales.json")
     root = "/datasets/" + d["id"]
     path = root + "/versions"
@@ -29,7 +29,7 @@ def verify(db, admin):
             row = call(root + "/rows")["items"][0]
             write(root + "/rows/" + row["row_id"], "PATCH",
                   {"data": {"Город": f"Город {n}"}}, row["revision"])
-        version = create(root, f"Сведения о сотрудниках · {n}")
+        version = create(root, f"Сведения о сотрудниках / {n}")
         versions.append(version)
         result = call(url + "&page_size=1")
         assert result["total"] == n and len(result["items"]) == 1
@@ -40,7 +40,7 @@ def verify(db, admin):
         assert call(path + "?page_size=1") == [version]
     print("PASS v1 through v12, count and latest refreshed after each commit; legacy array compatible")
 
-    separate = create("/datasets/" + other["id"], "Другой набор")
+    separate = initial_version("/datasets/" + other["id"])
     working = call(root + "/rows")["items"][0]
     write(root + "/rows/" + working["row_id"], "PATCH",
           {"data": {"Город": "Не сохранено в версии"}}, working["revision"])

@@ -3,7 +3,7 @@ from datetime import datetime
 from uuid import uuid4
 
 from test_editing import write
-from test_import import call, run, upload
+from test_import import call, initial_version, run, upload
 from test_snapshot import create
 from test_version_history import state
 
@@ -43,7 +43,7 @@ def verify(db, admin):
     d = upload("Код,Город\n0001,Тула\n0002,Омск\n0002,Омск\n0003,Казань".encode())
     url = "/datasets/" + d["id"]
     rows = call(url + "/rows")["items"]
-    first = create(url)
+    first = initial_version(url)
     item = url + "/rows/" + rows[0]["row_id"]
     write(item, "PATCH", {"data": {"Город": "Тверь"}}, rows[0]["revision"])
     mid = create(url)
@@ -62,7 +62,7 @@ def verify(db, admin):
 
     typed = upload(b'[{"z":null,"a":1,"b":true,"nested":[{"a":1,"b":2}],"same":{"k":2,"q":1},"s":""}]', "types.json")
     typed_url = "/datasets/" + typed["id"]
-    t1 = create(typed_url)
+    t1 = initial_version(typed_url)
     initial = call(typed_url + "/rows")["items"][0]
     precise = "123456789012345678901234.567890123456789"
     body = '{"data":{"s":null,"same":{"q":1.00,"k":2},"nested":[{"b":2,"a":' + precise + '}],"b":false,"a":"1","z":""}}'
@@ -78,7 +78,7 @@ def verify(db, admin):
 
     moved = upload(b"x\nA\nB")
     moved_url = "/datasets/" + moved["id"]
-    m1 = create(moved_url)
+    m1 = initial_version(moved_url)
     with db.transaction():
         db.execute("SET CONSTRAINTS dataset_rows_position_unique DEFERRED")
         db.execute("UPDATE dataset_rows SET row_position=1-row_position WHERE dataset_id=%s", (moved["id"],))

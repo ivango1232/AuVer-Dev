@@ -10,6 +10,7 @@ from urllib.request import urlopen, Request
 
 import psycopg
 from psycopg import sql
+from psycopg.types.json import Jsonb
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from start import application_env
@@ -43,6 +44,25 @@ def upload(content, filename="test.csv", status=201, name="", extra_field=None):
     ).encode() + content + f"\r\n--{boundary}--\r\n".encode()
     return call("/datasets/import", status, data,
                 {"Content-Type": "multipart/form-data; boundary=" + boundary})
+
+
+def legacy_dataset(db, rows, name="legacy"):
+    """Seed a pre-snapshot dataset in the isolated test database, outside HTTP import."""
+    key = db.execute(
+        "SELECT public.auver_import(%s, '', %s, %s, 'legacy.json', 'json')",
+        (name, Jsonb(list(rows[0])), Jsonb(rows)),
+    ).fetchone()[0]
+    dataset = call(f"/datasets/{key}")
+    assert dataset["version_count"] == 0
+    return dataset
+
+
+def initial_version(url):
+    version, = call(url + "/versions")
+    assert version["version_number"] == 1 and version["parent_version_id"] is None
+    assert version["versioning_method"] == version["storage_method"] == "snapshot"
+    assert version["message"] == "Исходный импорт" and version["sealed_at"]
+    return version
 
 
 def counts(db):
@@ -83,9 +103,18 @@ def verify(db, admin):
     j = upload(source.encode(), "sales.json")
     assert j["columns"] == ["z", "a"]
     assert [r["data"] for r in call("/datasets/" + j["id"] + "/rows")["items"]] == json.loads(source)
-    assert counts(db) == (3, 109, 3, 0)
+    for dataset in (d, other, j):
+        assert dataset["version_count"] == 1
+        url = "/datasets/" + dataset["id"]
+        first_version = initial_version(url)
+        history = call(url + "/versions?view=history")
+        assert history["total"] == 1 and history["items"][0]["is_latest"]
+        assert history["items"][0]["id"] == first_version["id"]
+        assert first_version["stored_records"] == first_version["row_count"] == dataset["row_count"]
+    assert counts(db) == (3, 109, 6, 3)
     assert db.execute("SELECT count(*) FROM audit_log WHERE action='dataset_created' AND details->>'operation'='import'").fetchone() == (3,)
-    print("PASS comma, custom name, JSON types/null, audit, no versions")
+    assert db.execute("SELECT count(*) FROM audit_log WHERE action='version_created'").fetchone() == (3,)
+    print("PASS comma, custom name, JSON types/null, one sealed import Snapshot and both audit events per dataset")
     for args in [
         (b"x", "x.txt", 415), (b"",), (b"\xff",), (b"a,b",), (b"a,a\n1,2",),
         (b"a,\n1,2",), (b"a,b\n1",), (b'a\n"broken',), (b'a\nb"c',),
@@ -99,11 +128,17 @@ def verify(db, admin):
     for url, code in [(path+"/rows?page=0",422),(path+"/rows?page_size=101",422),
                       ("/datasets/bad",422),("/datasets/"+str(uuid.uuid4()),404)]:
         call(url, code)
-    assert counts(db) == (3, 109, 3, 0)
+    assert counts(db) == (3, 109, 6, 3)
     print("PASS 16 invalid uploads, invalid pagination, UUID and missing dataset")
+    db.execute("ALTER TABLE audit_log ADD CONSTRAINT fail_snapshot CHECK (action <> 'version_created') NOT VALID")
+    upload(b"x\n1\n2", status=500)
+    assert counts(db) == (3, 109, 6, 3)
+    assert db.execute("SELECT count(*) FROM version_rows").fetchone() == (109,)
+    db.execute("ALTER TABLE audit_log DROP CONSTRAINT fail_snapshot")
+    print("PASS failed v1 audit rolls back the dataset, working rows, snapshot and import audit")
     db.execute("ALTER TABLE audit_log ADD CONSTRAINT test_failure CHECK (false) NOT VALID")
     upload(b"x\n1\n2", status=422)
-    assert counts(db) == (3, 109, 3, 0)
+    assert counts(db) == (3, 109, 6, 3)
     print("PASS forced audit failure rolls back dataset and rows")
     admin.execute(sql.SQL("ALTER DATABASE {} ALLOW_CONNECTIONS false").format(sql.Identifier(db_name)))
     call("/datasets", 503)

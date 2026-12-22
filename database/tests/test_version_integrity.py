@@ -6,7 +6,7 @@ from uuid import UUID, uuid4
 from psycopg import sql
 
 from test_editing import write
-from test_import import call, db_name, run, upload
+from test_import import call, db_name, initial_version, run, upload
 from test_snapshot import create
 from test_version_history import state
 from test_version_restore_export import endpoint, matches, restore
@@ -121,7 +121,7 @@ def mismatches(db):
         ("count only", "UPDATE versions SET row_count=3 WHERE id=%s", 2),
     ]:
         key = upload(b"x\nfirst\nsecond")["id"]
-        version = create("/datasets/" + key)
+        version = initial_version("/datasets/" + key)
         valid(db, version)
         if statement.startswith("UPDATE versions "):
             table, trigger = "versions", "versions_guard_write"
@@ -171,7 +171,7 @@ def suite(db, admin, key):
     call(path + "?checked_at=1", 422)
     call(path, 422, body=b'{"checksum_sha256":"bad"}', method="GET")
     call(path, 405, method="POST")
-    create(wrong)
+    initial_version(wrong)
     write(wrong + "/rows", "POST", {"data": {"x": "2"}}, status=201)
     alternative = write(wrong + "/versions", "POST", {"message": "test", "storage_method": "delta"}, status=201)
     damage(db, "versions", "versions_guard_write",
