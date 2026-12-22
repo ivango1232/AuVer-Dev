@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Pending, request, useData } from './datasetApi'
 import { historyLink, historyPageNumber } from './VersionHistory'
 import type { HistoryPage, VersionMetadata } from './VersionHistory'
+import TerminalPrompt from './TerminalPrompt'
 import './comparison.css'
 
 const filters = {
@@ -68,15 +69,15 @@ function Results({ path }: {path: string}) {
       <span>Изменено ячеек <b>{stats.changed_cells}</b></span>
       <span>Строк <b>{stats.source_rows} → {stats.target_rows}</b></span>
     </div>
-    <div className="system-panel">
+    <div className="diff-results">
       <div className="diff-filters" role="group" aria-label="Фильтр строк">
         {Object.entries(filters).map(([key, text]) => <button key={key} aria-pressed={status === key}
           onClick={() => { filter(key); go(1) }}>{text}</button>)}
-        <span>Строк · {total}</span>
+        <span>Строк: {total}</span>
       </div>
       {!items.length ? <p role="status">{same && status === 'changes'
         ? 'Между версиями нет изменений.' : 'Нет строк для выбранного фильтра.'}</p> :
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto" tabIndex={0}>
           <table aria-label="Сравнение строк">
             <thead><tr><th>Изменение</th>{columns.map(col => <th key={col}>{col}</th>)}</tr></thead>
             <tbody>{items.map(row => <Row key={row.row_id} row={row} columns={columns} />)}</tbody>
@@ -92,7 +93,7 @@ function Results({ path }: {path: string}) {
 }
 
 function optionLabel(v: VersionMetadata) {
-  return 'v' + v.version_number + ' · ' + v.message + ' · ' + new Date(v.created_at).toLocaleString('ru-RU')
+  return 'v' + v.version_number + ' / ' + v.message + ' / ' + new Date(v.created_at).toLocaleString('ru-RU')
 }
 
 function Compare({ id, versions }: {id: string; versions: VersionMetadata[]}) {
@@ -122,19 +123,21 @@ function Compare({ id, versions }: {id: string; versions: VersionMetadata[]}) {
           title={optionLabel(selectedVersion)}>
           {versions.map(v => <option key={v.id} value={v.id}>{optionLabel(v)}</option>)}
         </select>
-        <span aria-hidden="true">v{selectedVersion.version_number} · {selectedVersion.message}</span>
+        <span aria-hidden="true">v{selectedVersion.version_number} / {selectedVersion.message}</span>
       </span>
     </label>
   }
   return <>
-    <div className="diff-controls">
+    <div className="diff-controls reveal-2">
       {picker('Исходная версия', from, setFrom)}
       <button className="swap" title="Сменить направление" aria-label="Сменить направление" onClick={() => apply(to, from)}>⇄</button>
       {picker('Целевая версия', to, setTo)}
       <button className="primary" onClick={() => apply(from, to)}>Сравнить</button>
     </div>
-    {from === selected[0] && to === selected[1] ? <Results key={path} path={path} />
-      : <p role="status">Нажмите «Сравнить», чтобы увидеть изменения выбранных версий.</p>}
+    <div className="comparison-output reveal-3">
+      {from === selected[0] && to === selected[1] ? <Results key={path} path={path} />
+        : <p role="status">Нажмите «Сравнить», чтобы увидеть изменения выбранных версий.</p>}
+    </div>
   </>
 }
 
@@ -155,14 +158,17 @@ export default function VersionComparison({ id }: {id: string}) {
     load().catch(e => { if (!controller.signal.aborted) fail(e.message) })
     return () => controller.abort()
   }, [id])
-  return <div className="comparison">
-    <div className="history-nav">
-      <a className="text-accent" href={historyLink(id, historyPageNumber())}>← К истории версий</a>
-      {history && <strong>{history.dataset_name}</strong>}
+  return <div className="tui-window system-panel comparison">
+    <div className="window-bar">
+      <TerminalPrompt command="compare" />
+      <div className="history-nav">
+        <a className="text-accent" href={historyLink(id, historyPageNumber())}>← К истории версий</a>
+        {history && <strong>{history.dataset_name}</strong>}
+      </div>
     </div>
-    <h1>Сравнение версий</h1>
+    <h1 className="page-title reveal-1">Сравнение версий</h1>
     {!history ? <Pending error={error} /> : history.items.length < 2
-      ? <div className="system-panel history-empty">
+      ? <div className="history-empty reveal-2">
           <h2>Для сравнения нужны хотя бы две сохранённые версии.</h2>
           <a className="history-button" href={'/datasets/' + id}>К рабочей таблице →</a>
         </div>

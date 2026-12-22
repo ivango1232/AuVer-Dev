@@ -9,7 +9,7 @@ from threading import Barrier
 
 from test_delta_versioning import denied, working
 from test_editing import write
-from test_import import call, db_name, env, run, upload
+from test_import import call, db_name, env, initial_version, legacy_dataset, run, upload
 from test_snapshot import wait_for_lock
 from test_version_comparison import compare, expect, remove
 from test_version_history import state
@@ -46,7 +46,7 @@ def check(db, v, method, physical, depth, records):
 
 
 def sequence(db):
-    key = upload(b"x,y\n1,A\n2,B\n3,C", name="policy")["id"]
+    key = legacy_dataset(db, [{"x": str(i), "y": value} for i, value in enumerate("ABC", 1)], "policy")["id"]
     url = "/datasets/" + key
     versions = []
     originals = []
@@ -119,7 +119,7 @@ def mixed(db):
     ]):
         if i:
             edit(url, str(i))
-        v = save(url, method)
+        v = save(url, method) if i else initial_version(url)
         check(db, v, method, "delta" if depth else "snapshot", depth, 1 if depth else 2)
         versions.append(v)
     for a in versions[:3]:
@@ -138,7 +138,7 @@ def mixed(db):
 def concurrency(db):
     key = upload(b"x\nstart\nother")["id"]
     url = "/datasets/" + key
-    save(url)
+    initial_version(url)
     for i in range(3):
         edit(url, str(i))
         save(url)
@@ -170,7 +170,7 @@ def concurrency(db):
 
 
 def custom(db, admin):
-    key = upload(b"x\na\nb")["id"]
+    key = legacy_dataset(db, [{"x": "a"}, {"x": "b"}])["id"]
     url = "/datasets/" + key
     for i, depth in enumerate([0, 1, 2, 0, 1]):
         edit(url, str(i))

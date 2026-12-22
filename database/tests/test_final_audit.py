@@ -49,9 +49,10 @@ def verify(db, admin):
     headers = {"Content-Type": "application/json", "Origin": BASE.removesuffix("/api")}
     invalid = call(path + "/versions", 422, b'{"created_at":"2000-01-01","message":"note"}', headers)
     assert set(invalid) == {"detail"} and "2000" not in invalid["detail"]
-    assert counts(db) == (1, 1, 1, 0)
+    assert counts(db) == (1, 1, 2, 1)
+    call(path + "/rows", 201, json.dumps({"data": {"text": "Новая строка"}}).encode(), headers)
     version = call(path + "/versions", 201, json.dumps({"message": literal}).encode(), headers)
-    assert version["message"] == literal and version["version_number"] == 1
+    assert version["message"] == literal and version["version_number"] == 2
     print("PASS same-origin creation, quoted and marked-up text roundtrip, metadata rejection")
 
     for table in ("versions", "version_rows", "version_deltas", "audit_log"):

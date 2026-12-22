@@ -18,7 +18,7 @@ def write(url, method, data=None, token=None, status=200):
 def verify(db, admin):
     d = upload('Код,Имя\n0001,Анна\n0002,Иван'.encode())
     other = upload(b'[{"n":900719925474099312345,"b":true,"x":null,"arr":[1],"obj":{"v":2}}]', "o.json")
-    assert counts(db) == (2, 3, 2, 0)
+    assert counts(db) == (2, 3, 4, 2)
     url = "/datasets/" + d["id"]
     rows = url + "/rows"
     alt = "/datasets/" + other["id"] + "/rows"
@@ -72,7 +72,7 @@ def verify(db, admin):
         write(item, "DELETE", forged, token, 422)
     for name in ("created_at", "updated_at", "occurred_at", "sealed_at"):
         upload(b"a\n1", status=422, extra_field=name)
-    assert counts(db) == (2, 3, 4, 0)
+    assert counts(db) == (2, 3, 6, 2)
     for bad in [{"data": {}}, {"data": {"unknown": 1}}, {"data": {"Имя": 1}},
                 {"data": {"Имя": "\x00"}}, '{"data":{"Код":"a","Код":"b"}}',
                 '{"data":{"Имя":NaN}}', '[]', '{}']:
@@ -193,8 +193,8 @@ def verify(db, admin):
     write(rows, "POST", new, status=422)
     write(item, "DELETE", None, token, 422)
     assert snapshot() == before and call(rows) == rows_before
-    assert counts(db)[3] == 0
-    print("PASS forced audit errors roll back PATCH, POST, DELETE, timestamps and audit; no versions")
+    assert counts(db)[3] == 2
+    print("PASS forced audit errors roll back PATCH, POST, DELETE, timestamps and audit; only import snapshots remain")
 
 
 if __name__ == "__main__":

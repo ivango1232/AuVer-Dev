@@ -10,7 +10,7 @@ from threading import Barrier
 import psycopg
 
 from test_editing import write
-from test_import import application_env, call, env, run, upload
+from test_import import application_env, call, env, initial_version, legacy_dataset, run, upload
 
 
 def create(url, note="Описание", status=201):
@@ -76,14 +76,14 @@ def hash_cases(db):
     raw = '[{"z":' + big + ',"a":[true,null,{"я":0.1000,"a":-0.00}]}]'
     canonical = '[["z","a"],[{"a":[true,null,{"a":0,"я":0.1}],"z":' + big + '}]]'
     url = "/datasets/" + upload(raw.encode(), "precise.json")["id"]
-    v = create(url)
+    v = initial_version(url)
     assert v["checksum_sha256"] == digest(canonical)
     row = call(url + "/versions/" + v["id"] + "/rows")["items"][0]
     assert row["json_values"]["z"] == big and row["data"]["a"][:2] == [True, None]
 
     def hashed(source):
         key = upload(source.encode(), "values.json")["id"]
-        return create("/datasets/" + key)["checksum_sha256"]
+        return initial_version("/datasets/" + key)["checksum_sha256"]
 
     assert hashed(raw.replace("0.1000", "0.1").replace("-0.00", "0")) == digest(canonical)
     values = ['"123"', '123', '""', 'null', '"0001"', '1', 'true', '"true"', 'false', '0', '[]', '{}']
@@ -101,7 +101,7 @@ def hash_cases(db):
 
 
 def concurrency(db):
-    url = "/datasets/" + upload(b"x\nstart")["id"]
+    url = "/datasets/" + legacy_dataset(db, [{"x": "start"}])["id"]
     key = url.split("/")[-1]
     row = call(url + "/rows")["items"][0]
     gate = Barrier(2)
@@ -165,7 +165,7 @@ def verify(db, admin):
     path = url + "/versions"
     other = "/datasets/" + upload(csv.encode())["id"]
     original = call(url + "/rows?page_size=100")["items"]
-    assert call(path) == []
+    v1 = initial_version(url)
     for field in ("version_number", "parent_version_id", "id", "dataset_id", "created_at", "sealed_at",
                   "updated_at", "occurred_at", "row_count", "checksum_sha256", "storage_method", "unknown"):
         write(path, "POST", {"message": "v", field: "bad"}, status=422)
@@ -175,18 +175,16 @@ def verify(db, admin):
     create("/datasets/" + str(uuid.uuid4()), status=404)
     write(path + "?created_at=1", "POST", {"message": "x"}, status=422)
     call(path + "?unknown=1", 422)
-    assert counts(db) == (0, 0, 0)
+    assert counts(db) == (2, 106, 2)
     print("PASS message and forbidden inputs, unknown dataset, no partial records")
 
-    v1 = create(url, "  Первоначальная версия  ")
-    assert v1["version_number"] == 1 and v1["parent_version_id"] is None and uuid.UUID(v1["id"])
-    assert v1["message"] == "Первоначальная версия" and v1["storage_method"] == "snapshot"
+    assert uuid.UUID(v1["id"])
     assert datetime.fromisoformat(v1["sealed_at"]) >= datetime.fromisoformat(v1["created_at"])
     assert v1["columns"] == d["columns"] and v1["row_count"] == 53 and call(url) == d
     assert re.fullmatch("[a-f0-9]{64}", v1["checksum_sha256"])
     saved = path + "/" + v1["id"]
     assert call(saved) == v1
-    assert counts(db) == (1, 53, 1)
+    assert counts(db) == (2, 106, 2)
     event = db.execute("""
         SELECT details, occurred_at >= sealed_at FROM audit_log a JOIN versions v ON v.id=a.version_id
         WHERE a.dataset_id=%s AND a.version_id=%s AND action='version_created'
@@ -211,14 +209,17 @@ def verify(db, admin):
     canonical = json.dumps([d["columns"], [r["data"] for r in rows]], ensure_ascii=False,
                            sort_keys=True, separators=(",", ":"))
     assert v1["checksum_sha256"] == digest(canonical)
-    same = create(other, "x" * 500)
+    same = initial_version(other)
     assert same["version_number"] == 1 and same["checksum_sha256"] == v1["checksum_sha256"]
     assert same["id"] != v1["id"]
     print("PASS independent numbering, full 53-row copy, UUIDs, positions, UTF-8, quotes, leading zeros, paging and dataset ownership")
 
     item = url + "/rows/" + original[0]["row_id"]
     write(item, "PATCH", {"data": {"Код": "0999"}}, original[0]["revision"])
-    v2 = create(url, "Правка")
+    edited = call(url)
+    v2 = create(url, "  " + "x" * 500 + "  ")
+    assert v2["message"] == "x" * 500
+    assert call(url) == {**edited, "version_count": 2}
     assert v2["version_number"] == 2 and v2["parent_version_id"] == v1["id"]
     assert v2["checksum_sha256"] != v1["checksum_sha256"]
     write(item, "PATCH", {"data": {"Код": "0001"}}, call(url+"/rows")["items"][0]["revision"])
@@ -251,7 +252,7 @@ def verify(db, admin):
     assert call(path+"/"+v4["id"]+"/rows")["items"][0]["row_position"] == 1
     print("PASS forced audit failure and corrupted copy roll back all writes; next v4 preserves gaps in positions")
 
-    empty = "/datasets/" + upload(b"x\n1")["id"]
+    empty = "/datasets/" + legacy_dataset(db, [{"x": "1"}])["id"]
     one = call(empty + "/rows")["items"][0]
     write(empty + "/rows/" + one["row_id"], "DELETE", None, one["revision"])
     v = create(empty)

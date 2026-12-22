@@ -1,8 +1,16 @@
-"""A real, bounded PostgreSQL readiness check using libpq environment variables."""
+"""Shared PostgreSQL operations."""
 
 import asyncio
 
 import psycopg
+
+
+def save_version(db, dataset_id, message, storage, hybrid=False):
+    """Seal the working rows in the caller's transaction, or return None for a no-op."""
+    return db.execute(
+        "SELECT public.auver_create_version(%s, %s, %s, %s) AS id",
+        (dataset_id, message, storage, hybrid),
+    ).fetchone()["id"]
 
 
 async def check_database() -> None:

@@ -166,6 +166,9 @@ SELECT pg_temp.expect_error('working row requires an existing dataset',
 SELECT pg_temp.expect_error('working JSONB must be an object',
     $q$INSERT INTO dataset_rows (dataset_id,row_position,data)
        VALUES ('10000000-0000-0000-0000-000000000001',8,'[]')$q$, '23514');
+SELECT pg_temp.expect_error('working JSONB cannot be an empty object',
+    $q$INSERT INTO dataset_rows (dataset_id,row_position,data)
+       VALUES ('10000000-0000-0000-0000-000000000001',8,'{}')$q$, '23514');
 SELECT pg_temp.expect_error('working JSONB cannot omit a column',
     $q$INSERT INTO dataset_rows (dataset_id,row_position,data)
        VALUES ('10000000-0000-0000-0000-000000000001',8,'{"name":"x"}')$q$, '23514');

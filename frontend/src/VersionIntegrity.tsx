@@ -43,7 +43,7 @@ function Summary({ result }: { result: Check }) {
   return <div className={'integrity-result ' + result.status}>
     <div className="integrity-heading">
       <strong>{unavailable ? 'Проверка недоступна' : valid ? 'Целостность подтверждена' : 'Целостность нарушена'}</strong>
-      <time dateTime={result.checked_at}>Проверка · {new Date(result.checked_at).toLocaleString('ru-RU')}</time>
+      <time dateTime={result.checked_at}>Проверка: {new Date(result.checked_at).toLocaleString('ru-RU')}</time>
     </div>
     {unavailable ? <div>{result.storage_method === 'delta'
       ? 'Не удалось воспроизвести цепочку изменений Delta.'
@@ -51,7 +51,7 @@ function Summary({ result }: { result: Check }) {
       <div className="integrity-facts">
         <span>{result.checksum_matches ? 'Контрольные суммы SHA-256 совпадают' : 'Контрольные суммы SHA-256 различаются'}</span>
         <span>{result.row_count_matches
-          ? 'Количество строк совпадает · ' + result.actual_row_count
+          ? 'Количество строк совпадает: ' + result.actual_row_count
           : 'Количество строк различается. Ожидалось ' + result.expected_row_count + ', получено ' + result.actual_row_count}</span>
       </div>
       <details>

@@ -7,7 +7,7 @@ from threading import Barrier
 import psycopg
 
 from test_editing import write
-from test_import import call, db_name, run, upload
+from test_import import call, db_name, initial_version, legacy_dataset, run, upload
 from test_snapshot import create, digest
 from test_version_comparison import compare, expect, remove
 from test_version_history import state
@@ -49,7 +49,7 @@ def denied(db, query, code, params=()):
 
 
 def history(db):
-    key = upload(b"a,b\n1,A\n2,B\n3,C\n4,D", name="changes")["id"]
+    key = legacy_dataset(db, [{"a": str(i), "b": value} for i, value in enumerate("ABCD", 1)], "changes")["id"]
     url = "/datasets/" + key
     before = state(db)
     delta(url, 409)
@@ -194,7 +194,7 @@ def protections(db, url, version):
 def identities(db):
     key = upload(b'[{"z":9007199254740993,"a":[1,null,true]}]', "identity.json")["id"]
     url = "/datasets/" + key
-    first = create(url)
+    first = initial_version(url)
     original = working(db, key)
     db.execute("UPDATE dataset_rows SET row_position=9 WHERE dataset_id=%s", (key,))
     moved = delta(url)
@@ -215,7 +215,7 @@ def identities(db):
 def chain(db):
     key = upload(b"x\nstart")["id"]
     url = "/datasets/" + key
-    create(url)
+    initial_version(url)
     with db.transaction():
         for i in range(1, 121):
             db.execute("UPDATE dataset_rows SET data=jsonb_build_object('x',%s::int) WHERE dataset_id=%s", (i, key))
@@ -235,7 +235,7 @@ def demonstration(db):
     records = [{"code": str(n), "city": "A"} for n in range(1000)]
     key = upload(json.dumps(records).encode(), "demo.json")["id"]
     url = "/datasets/" + key
-    first = create(url)
+    first = initial_version(url)
     r = call(url + "/rows")["items"][0]
     write(url + "/rows/" + r["row_id"], "PATCH", {"data": {"city": "B"}}, r["revision"])
     records[0]["city"] = "B"
