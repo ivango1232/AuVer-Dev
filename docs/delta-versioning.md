@@ -9,8 +9,9 @@
 
 ## Создание версии
 
-1. Пользователь выбирает метод в форме «Создать версию». Для v1 разрешён только Snapshot.
-   Метод по умолчанию остаётся Snapshot для совместимости со старыми запросами.
+1. При [импорте](dataset-import.md) автоматически создаётся Snapshot `v1` с описанием
+   «Исходный импорт». После правки таблицы в форме «Создать версию» можно выбрать
+   Delta для `v2`. Метод по умолчанию — Snapshot.
 2. FastAPI проверяет входные поля и вызывает `auver_create_version`. PostgreSQL берёт
    транзакционную advisory-блокировку набора и блокирует строку `datasets` через FOR UPDATE.
    Редактирование и восстановление используют тот же ключ. Родитель выбирается после блокировки.
@@ -67,12 +68,13 @@ UUID можно вернуть новой вставкой. Для оставш�
 ```json
 {
   "message": "Изменён город в первой строке",
-  "storage_method": "delta"
+  "versioning_method": "delta"
 }
 ```
 
-Методы — `snapshot` и `delta`. Служебные поля задаёт PostgreSQL.
-Ответ 201 содержит полное число строк `row_count`, метод `storage_method`,
+Допустимы `snapshot`, `delta` и `hybrid`. Служебные поля задаёт PostgreSQL.
+Ответ 201 содержит полное число строк `row_count`, выбранный метод `versioning_method`,
+фактический формат хранения `storage_method`,
 контрольную сумму `checksum_sha256` и статистику `delta_stats`. Для Snapshot
 статистика равна null. Для демонстрационной Delta v2 она имеет вид
 
@@ -81,15 +83,17 @@ UUID можно вернуть новой вставкой. Для оставш�
 ```
 
 История, карточка версии и сравнение возвращают те же показатели. Новых маршрутов нет.
-Первая Delta и повторное сохранение без правок возвращают 409, неизвестный метод — 422.
+Попытка создать Delta без базовой версии или сохранить версию без правок
+возвращает 409. Для неизвестного метода API возвращает 422.
 Если повреждённый родитель не прошёл проверку, создание Delta отменяется.
 `GET /api/datasets/{dataset_id}/versions/{version_id}/verify` возвращает `mismatch`
 при несовпадении суммы или числа строк и `unavailable` при невозможности собрать цепочку.
 
 ## Проверки и ограничения
 
+Запускайте команды из корня проекта.
+
 ```powershell
-Set-Location C:\Users\Windows\Desktop\AuVer
 docker compose up -d --build --wait --wait-timeout 180
 docker compose exec -T backend python /database/tests/test_delta_versioning.py
 ```
@@ -125,19 +129,18 @@ docker compose exec -T backend python /database/tests/test_delta_versioning.py
 
 ### Подготовка отдельного набора
 
-Выполните один раз в PowerShell при запущенном приложении. Команды создадут в локальной БД
-отдельный набор `delta_demo` из 1000 строк, сохранят Snapshot v1 и изменят поле city с A на B
-в первой строке. Набор останется доступен после съёмки. Повторный запуск создаст ещё один набор.
+Выполните команды один раз в PowerShell из корня проекта при запущенном приложении.
+При импорте `delta_demo` из 1000 строк автоматически создаётся Snapshot `v1`.
+Далее сценарий меняет `city` с A на B в первой строке. Повторный запуск создаст ещё один набор.
 
 ```powershell
-Set-Location C:\Users\Windows\Desktop\AuVer
 $api = 'http://127.0.0.1:8001/api/datasets'
 $csv = @('code,city') + (0..999 | ForEach-Object { "$_,A" })
 $demo = $csv | curl.exe --fail --silent --show-error -F 'file=@-;filename=delta_demo.csv' "$api/import" | ConvertFrom-Json
 if (-not $demo.id) { throw 'Import failed' }
 $url = "$api/$($demo.id)"
 if ($demo.row_count -ne 1000) { throw 'Expected 1000 rows' }
-$first = Invoke-RestMethod "$url/versions" -Method Post -ContentType 'application/json' -Body '{"message":"Initial dataset"}'
+if ($demo.version_count -ne 1) { throw 'Expected initial Snapshot v1' }
 $row = (Invoke-RestMethod "$url/rows").items[0]
 Invoke-RestMethod "$url/rows/$($row.row_id)" -Method Patch -Headers @{'X-Row-Revision'=$row.revision} -ContentType 'application/json' -Body '{"data":{"city":"B"}}'
 "http://localhost:5173/datasets/$($demo.id)"
@@ -147,8 +150,8 @@ Invoke-RestMethod "$url/rows/$($row.row_id)" -Method Patch -Headers @{'X-Row-Rev
 
 1. Откройте ссылку из последней строки вывода. Нажмите «Создать версию».
 2. Выберите «Delta — только изменения» и введите «Изменён город в первой строке».
-3. **До сохранения** выделите через Win+Shift+S форму «Новая версия · v2» с числом строк 1000,
-   обоими методами, описанием и кнопкой сохранения. Сохраните в `screenshots\23_delta_version_creation.png`.
+3. **До сохранения** выделите через Win+Shift+S форму «Новая версия v2» с числом строк 1000,
+   тремя методами, описанием и кнопкой сохранения. Сохраните в `screenshots\23_delta_version_creation.png`.
 
 Подпись — «Выбор метода Delta при создании версии набора данных».
 

@@ -1,6 +1,8 @@
 # Документация AuVer
 
-[Финальный аудит и готовность к защите](final-audit.md) · [Протокол тестов](final-audit-tests.txt) · [Запуск и тестирование](../README.md)
+[Запуск и тестирование](../README.md) | [Актуальные скриншоты](../screenshots/README.md)
+
+> Текстовые протоколы этапов и [аудит от 20.12.2026](final-audit.md) с [результатами тестов](final-audit-tests.txt) относятся к базовому релизу до редизайна и автоматического создания Snapshot `v1` при импорте. Номера скриншотов в материалах этапов относятся к прежнему интерфейсу.
 
 Этап 12 — [Сравнение Snapshot, Delta и Hybrid](benchmark.md).
 [Повторный запуск](../benchmarks/README.md) · [Протокол измерений](../benchmarks/results/verification.txt).
@@ -11,13 +13,13 @@
 Этап 10 — [Delta, воспроизведение цепочки и скриншоты №23–24](delta-versioning.md).
 [Вывод тестов этапа 10](delta-versioning-test-results.txt).
 
-Этап 9 — [целостность, воспроизводимость и скриншоты №21–22](version-integrity.md).
+Этап 9 — [целостность и воспроизводимость](version-integrity.md).
 [Вывод тестов этапа 9](version-integrity-test-results.txt).
 
 Этап 8 — [восстановление, экспорт и скриншоты №19–20](version-restore-export.md).
 [Вывод тестов этапа 8](version-restore-export-test-results.txt).
 
-Этап 7 — [сравнение версий, API и скриншот №18](version-comparison.md).
+Этап 7 — [сравнение версий и API](version-comparison.md).
 [Вывод тестов этапа 7](version-comparison-test-results.txt).
 
 Этап 6 — [история версий, API и скриншот №17](version-history.md).
