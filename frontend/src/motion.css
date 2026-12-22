@@ -1,0 +1,87 @@
+:root {
+  --ease-terminal: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes workspace-in {
+  from { opacity: 0; transform: translateX(var(--slide)); filter: blur(3px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+
+@keyframes reveal-output {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes blink-cursor {
+  0%, 74% { opacity: 1; }
+  75%, 100% { opacity: 0; }
+}
+
+@keyframes health-scan {
+  from { transform: translateY(0); opacity: 0; }
+  20%, 75% { opacity: .8; }
+  to { transform: translateY(100%); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .workspace-view[data-direction="forward"] { --slide: 14px; }
+  .workspace-view[data-direction="back"] { --slide: -14px; }
+  .workspace-view:is([data-direction="forward"], [data-direction="back"]) {
+    animation: workspace-in 300ms var(--ease-terminal);
+  }
+
+  .prompt-output:not(:empty)::after {
+    content: "";
+    flex: none;
+    width: 1ch;
+    height: 1.1em;
+    background: var(--text-primary);
+    animation: blink-cursor 440ms step-end infinite;
+  }
+
+  /* Pause the output at its first frame until this window's own command finishes. */
+  .tui-window { --output-state: running; }
+  .tui-window:has(> .window-prompt[data-typing], > .window-bar .window-prompt[data-typing],
+                  > .restore-content > .window-prompt[data-typing]) {
+    --output-state: paused;
+  }
+
+  /* A row save can replace all table nodes. Fresh tools still open independently. */
+  .workspace-view[data-direction="paging"],
+  .tui-window:has(> .window-prompt[data-instant], > .window-bar .window-prompt[data-instant]) {
+    --window-motion: none;
+  }
+
+  .reveal-1 { --line: 0ms; }
+  .reveal-2 { --line: 80ms; }
+  .reveal-3 { --line: 160ms; }
+  .reveal-4, .snapshot-info > .delta-summary { --line: 240ms; }
+  .reveal-5, .snapshot-info > :is(.digest, .integrity-actions) { --line: 320ms; }
+  .reveal-6 { --line: 400ms; }
+  :is(.import-form, .version-form, .new-row, .restore-content) > :nth-child(3) { --line: 80ms; }
+  :is(.import-form, .version-form, .new-row, .restore-content) > :nth-child(4) { --line: 160ms; }
+  :is(.import-form, .version-form, .new-row, .restore-content) > :nth-child(5) { --line: 240ms; }
+  :is(.import-form, .version-form, .new-row, .restore-content) > :nth-child(n+6) { --line: 320ms; }
+
+  :is(.reveal-1, .reveal-2, .reveal-3, .reveal-4, .reveal-5, .reveal-6),
+  .snapshot-info > :is(.delta-summary, .digest, .integrity-actions),
+  :is(.import-form, .version-form, .new-row, .restore-content) > :not(.window-prompt, [role]) {
+    animation: var(--window-motion, reveal-output 300ms var(--ease-terminal) var(--line, 0ms) backwards);
+    animation-play-state: var(--output-state, running);
+  }
+
+  .health-scan {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .health-scan::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-top: 1px solid var(--text-secondary);
+    background: linear-gradient(#ffffff12, transparent 22%);
+    animation: health-scan 540ms ease-out both;
+  }
+}

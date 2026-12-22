@@ -53,7 +53,7 @@ test('history escapes text, shows hybrid storage, checksum and return page', () 
 test('delta counters include moved rows when present', () => {
   const stats = { records: 3, added: 1, deleted: 1, updated: 1, moved: 0 }
   assert.doesNotMatch(render(DeltaSummary, { stats }), /Перемещено/)
-  assert.match(render(DeltaSummary, { stats: { ...stats, moved: 1 } }), /Перемещено · 1/)
+  assert.match(render(DeltaSummary, { stats: { ...stats, moved: 1 } }), /Перемещено: 1/)
 })
 
 test('first version requires a snapshot or hybrid, later delta is enabled', () => {
@@ -71,7 +71,10 @@ test('restore confirmation warns about unsaved edits', () => {
   assert.match(dialog, /Отмена/)
 })
 
-test('disabled storage does not break restore or page rendering', () => {
+test('disabled storage does not break restore or page rendering', t => {
+  if ('sessionStorage' in globalThis) {
+    t.mock.getter(globalThis, 'sessionStorage', () => { throw new Error('Storage disabled') })
+  }
   assert.doesNotThrow(() => restoreNotice('d', 'done'))
   assert.equal(restoreNotice('d'), null)
   assert.doesNotThrow(() => restoreNotice('d', null))
